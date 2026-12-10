@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     llm_modelo: str = "claude-haiku-5-5"
     llm_max_tokens_entrada: int = 95_000
     llm_max_tokens_saida: int = 4_000
-    llm_caracteres_por_token: float = 2.0
+    llm_caracteres_por_token: float = 1.5  # D-038 (a SISTEMA.md sugeria 2.0)
     claude_cli_bin: str = "claude"
     claude_cli_timeout_s: int = 600
 

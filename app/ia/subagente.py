@@ -30,11 +30,11 @@ class ConteudoPreparado:
     tokens_estimados_analisados: int
 
 
-def estimar_tokens(texto: str, caracteres_por_token: float = 2.0) -> int:
+def estimar_tokens(texto: str, caracteres_por_token: float = 1.5) -> int:
     return int(len(texto) / caracteres_por_token + 0.999)
 
 
-def preparar_conteudo(conteudo: str, max_tokens: int, caracteres_por_token: float = 2.0) -> ConteudoPreparado:
+def preparar_conteudo(conteudo: str, max_tokens: int, caracteres_por_token: float = 1.5) -> ConteudoPreparado:
     """Corta o conteúdo em fim de parágrafo se passar de `max_tokens` estimados."""
     total = len(conteudo)
     tokens_total = estimar_tokens(conteudo, caracteres_por_token)
@@ -129,6 +129,12 @@ _RE_ESP = re.compile(r"\s+")
 _RE_RETICENCIAS = re.compile(r"\s*(?:\.\.\.|…|\[\.\.\.\]|\(\.\.\.\))\s*")
 
 
+def normalizar_simples(t: str) -> str:
+    """Só Unicode NFC, aspas/travessões uniformes, espaços colapsados e sem caixa (cópia literal)."""
+    t = unicodedata.normalize("NFC", t).translate(_ASPAS)
+    return _RE_ESP.sub(" ", t).strip().casefold()
+
+
 def normalizar_texto(t: str) -> str:
     """Normalização usada na conferência dos trechos: Unicode NFC, aspas e travessões
     uniformes, links trocados pelo texto, sem marcação markdown, espaços colapsados, sem caixa."""
@@ -139,28 +145,42 @@ def normalizar_texto(t: str) -> str:
     return _RE_ESP.sub(" ", t).strip().casefold()
 
 
-def trecho_existe(trecho: str, fonte_normalizada: str) -> bool:
-    """O trecho aparece na fonte? Trechos com reticências são conferidos por partes, em ordem."""
-    t = (trecho or "").strip().strip('"').strip("'")
-    partes = [normalizar_texto(p) for p in _RE_RETICENCIAS.split(t)]
+def _partes_em_ordem(partes: list[str], fonte: str) -> bool:
     partes = [p for p in partes if p]
     if not partes:
         return False
     pos = 0
     for p in partes:
-        i = fonte_normalizada.find(p, pos)
+        i = fonte.find(p, pos)
         if i == -1:
             return False
         pos = i + len(p)
     return True
 
 
+def trecho_existe(trecho: str, fonte_normalizada: str, fonte_simples: str | None = None) -> bool:
+    """O trecho aparece na fonte? Aceita a cópia sem markdown (`fonte_normalizada`), a cópia
+    literal (`fonte_simples`, só espaços/aspas normalizados) ou a literal ignorando todos os
+    espaços. Trechos com reticências são conferidos por partes, em ordem."""
+    t = (trecho or "").strip().strip('"').strip("'")
+    pedacos = _RE_RETICENCIAS.split(t)
+    if _partes_em_ordem([normalizar_texto(p) for p in pedacos], fonte_normalizada):
+        return True
+    if fonte_simples is None:
+        return False
+    if _partes_em_ordem([normalizar_simples(p) for p in pedacos], fonte_simples):
+        return True
+    # Sem nenhum espaço: páginas com palavras quebradas ("ante  riores", "I  I -")
+    return _partes_em_ordem([normalizar_simples(p).replace(" ", "") for p in pedacos], fonte_simples.replace(" ", ""))
+
+
 def verificar_trechos(relatorio: RelatorioIA, fonte: str) -> int:
     """Marca `trecho_verificado` em cada informação. Devolve quantos não foram localizados."""
     fonte_n = normalizar_texto(fonte)
+    fonte_s = normalizar_simples(fonte)
     falhas = 0
     for info in relatorio.informacoes_uteis:
-        info.trecho_verificado = trecho_existe(info.trecho, fonte_n)
+        info.trecho_verificado = trecho_existe(info.trecho, fonte_n, fonte_s)
         falhas += not info.trecho_verificado
     return falhas
 
@@ -202,7 +222,7 @@ async def analisar_conteudo(
     coletado_em: str,
     conteudo: str,
     max_tokens_entrada: int,
-    caracteres_por_token: float = 2.0,
+    caracteres_por_token: float = 1.5,
 ) -> ResultadoSubagente:
     """Chama a IA (com no máximo 1 nova tentativa por erro de formato). `ErroIA` é repassado."""
     prep = preparar_conteudo(conteudo, max_tokens_entrada, caracteres_por_token)

@@ -50,8 +50,20 @@ def _iso(d: datetime) -> str:
     return d.isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+def cortado_pelo_jina(pagina: PaginaJina | None) -> int | None:
+    """Devolve o limite `X-Max-Tokens` se a página chegou nele (provavelmente cortada), senão None."""
+    if pagina is None:
+        return None
+    try:
+        limite = int((pagina.opcoes or {}).get("X-Max-Tokens") or 0)
+    except (TypeError, ValueError):
+        return None
+    return limite if limite and pagina.tokens >= int(limite * 0.99) else None
+
+
 def _meta_extracao(ext: ResultadoExtracao, pagina: PaginaJina | None) -> dict[str, Any]:
     return {
+        "cortado_no_limite_jina": cortado_pelo_jina(pagina),
         "status": ext.status,
         "tokens_jina": pagina.tokens if pagina else None,
         "do_cache": pagina.do_cache if pagina else None,

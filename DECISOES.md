@@ -99,14 +99,16 @@ Formato:
 
 ### D-009 — Modelo padrão Haiku 5.5
 - Data: 2026-12-09 | Fase: planejamento | Autor: Hermes
-- Status: aceita (rever com a comparação da Fase 5)
+- Status: aceita; **confirmada na Fase 5** (Sonnet 13 a 19x mais caro, qualidade equivalente para
+  triagem: `experimentos/2026-12-10-e2e/RESULTADOS.md`)
 - Decisão: `claude-haiku-5-5` por padrão; Sonnet 5.5 opcional.
 - Evidência: o subagente em Haiku custou cerca de 20x menos (US$ 1,54 contra US$ 27,84 por mil
   páginas médias, com o Jina incluído).
 
 ### D-010 — Corte da entrada da IA em ~95 mil tokens estimados
 - Data: 2026-12-10 | Fase: planejamento | Autor: Hermes
-- Status: aceita (o usuário pode mudar `LLM_MAX_TOKENS_ENTRADA`)
+- Status: aceita (o usuário pode mudar `LLM_MAX_TOKENS_ENTRADA`); a estimativa `caracteres / 2.0`
+  foi **substituída por D-038** (`caracteres / 1.5`)
 - Contexto: acima de 100 mil tokens de prompt, o Haiku 5.5 cobra 5x mais. A Wikipedia "Brasil"
   teria cerca de 245 mil tokens no Claude.
 - Decisão: estimar como `caracteres / 2.0`, cortar no fim de parágrafo e marcar o relatório como
@@ -371,6 +373,75 @@ Formato:
   mesmo processo só cabem extrações novas enquanto o gasto da execução for ≤ 30 mil tokens.
   URLs servidas do cache não gastam nada e não são afetadas.
 
+### D-036 — Fase 5: teto por chamada para garantir o orçamento de 100 mil tokens da fase
+- Data: 2026-12-10 | Fase: 5 | Autor: Claude Code
+- Status: aceita (vale só para os testes da Fase 5; o padrão de 170 mil por página não muda)
+- Contexto: a guarda reserva 170 mil por chamada, mas o orçamento da fase inteira é de 100 mil.
+  A nova tentativa do Mercado Livre com `X-Engine: browser` pode trazer a página toda.
+- Decisão: cada processo da Fase 5 que pode chamar o Jina roda com variáveis de ambiente
+  (sem mexer no `.env`) `JINA_MAX_TOKENS_POR_PAGINA=N` e `JINA_MAX_TOKENS_POR_EXECUCAO=N`.
+  Com isso, cada processo faz **no máximo uma** chamada cobrada de até N tokens. Tetos:
+  Mercado Livre (shadow DOM) 30.000; Decreto 7.962 30.000; página de produto 10.000; política
+  de privacidade do python.org 25.000. Pior caso: 95.000 < 100.000.
+- Risco conhecido: se o Jina cobrar a página inteira mesmo cortando no `X-Max-Tokens` (P-2), o
+  teto não limita a cobrança. O consumo real (`x-usage-tokens`) vai para o log abaixo.
+
+### D-037 — Sinalizar página cortada pelo `X-Max-Tokens` do Jina
+- Data: 2026-12-10 | Fase: 5 | Autor: Claude Code
+- Status: aceita
+- Contexto: quando o Jina corta a página no `X-Max-Tokens`, o sistema não tinha como avisar
+  (o corte da seção 7.4 é outro: o da entrada da IA).
+- Decisão: se os tokens devolvidos chegarem a 99% ou mais do `X-Max-Tokens` usado naquela
+  coleta, `metadados.extracao.cortado_no_limite_jina` recebe o limite e o relatório ganha uma
+  linha em "Limitações". O status não muda (continua `ok`), porque não sabemos quanto faltou.
+
+### D-038 — Estimativa de tokens da IA: 1,5 caracteres por token (era 2,0)
+- Data: 2026-12-10 | Fase: 5 | Autor: Claude Code
+- Status: **pendente de confirmação** (substitui a estimativa da D-010; o limite de 95 mil continua)
+- Contexto: no lote da Fase 5, a Wikipedia "Brasil" cortada em 190.000 caracteres
+  (95 mil × 2,0) deu **103.110 tokens reais** de prompt no Haiku: passou da faixa de 100 mil e
+  custou 5x mais (US$ 0,107 informado; US$ 0,056 via API sem cache). A medida dos 12 relatórios
+  (descontando ~1.600 tokens fixos de prompt e cabeçalho) deu de **1,47 a 2,49** caracteres por
+  token: páginas com muitos links e URLs ficam abaixo de 2,0 (Amazon 1,52; webscraper 1,47;
+  Wikipedia 1,87; IBGE 1,91). Os 1,99 a 2,45 da D-010 foram medidos em texto corrido de lei.
+- Decisão: `LLM_CARACTERES_POR_TOKEN=1.5` (novo campo de configuração, padrão 1,5). O limite de
+  95 mil tokens estimados vira 142.500 caracteres. Wikipedia "Brasil": cerca de 29% analisado
+  (antes 38,5%). Páginas de até ~142 mil caracteres continuam inteiras.
+- Alternativas consideradas: baixar `LLM_MAX_TOKENS_ENTRADA` (mesmo efeito, mas a estimativa
+  continuaria errada); contar os tokens antes de enviar (`count_tokens` exige API key, ainda não
+  há); tirar as URLs dos links antes de enviar à IA (reduziria muito os tokens da Wikipedia,
+  mas muda a entrada da IA: registrado como próxima etapa).
+- Evidência: `experimentos/2026-12-10-e2e/lote_13_sites.log` e `saidas/2026-12-10/*/metadados.json`.
+
+### D-039 — Mercado Livre: falha confirmada com shadow DOM + browser
+- Data: 2026-12-10 | Fase: 5 | Autor: Claude Code
+- Status: aceita
+- Contexto: a nova tentativa com `X-With-Shadow-Dom: true` + `X-Engine: browser` custou 72
+  tokens e devolveu o mesmo aviso de cookies/erro. O Jina avisou "This is a cached snapshot of
+  the original page, consider retry with caching opt-out", e a `finalUrl` da coleta original já
+  era `/gz/account-verification` (verificação antirrobô do site).
+- Decisão: manter o relatório de falha (sem IA), como previsto. **Não** repetir a extração
+  com `X-No-Cache` (seria uma terceira extração de um dos 13 sites de teste). Registrado como
+  próxima etapa: incluir `X-No-Cache: true` na nova tentativa, já que o objetivo dela é uma
+  renderização nova.
+
+### D-040 — Conferência de trechos aceita também a cópia literal
+- Data: 2026-12-10 | Fase: 5 | Autor: Claude Code
+- Status: aceita (complementa D-029)
+- Contexto: na comparação Haiku x Sonnet (Amazon), o Sonnet citou um trecho literal com um link
+  markdown cortado ao meio (`Condições de Uso](https://...)`). A normalização da D-029 troca
+  `[texto](url)` por `texto` só quando o link está inteiro, então a cópia literal deixou de bater.
+- Decisão: o trecho é verificado se aparecer na forma **sem markdown** (D-029) **ou** na forma
+  **literal** (só NFC, aspas/travessões e espaços normalizados, sem diferença de caixa), que é o
+  critério original da SISTEMA.md 7.3, **ou** na forma literal ignorando todos os espaços (o texto
+  do Decreto 7.962 no Planalto tem palavras quebradas pelo próprio site: "I  I -", "ante  riores").
+  Rechecagem dos relatórios da Fase 5: trechos não verificados caíram de 13 para 9; os 9 que
+  sobraram são reformatações reais da IA (link virou "texto (url)", itens de lista unidos por
+  ";", linha de tabela reescrita, frase resumida) e devem mesmo ser conferidos pelo advogado.
+- Evidência: o outro trecho marcado no mesmo relatório era um erro real do Sonnet ("De:R$4.799,90
+  **R$4.799,90**" na página virou "De:R$4.799,90 **R$3.999,90**"), e continua sendo marcado.
+  `tests/test_fase3_subagente.py::test_trecho_literal_com_link_markdown_cortado`.
+
 ---
 
 ## Pendências de confirmação
@@ -382,6 +453,11 @@ Formato:
 | P-3 | A chave do Jina foi colada no chat em 2026-12-10 | Gerar uma chave nova no painel e trocar no `.env` | 2026-12-10: o usuário optou por manter a chave atual (já está no `.env`). Trocar se houver consumo estranho no painel. |
 | P-4 | Preço do Jina (US$ 0,05/milhão) veio de fontes secundárias | Conferir no painel do Jina | — |
 | P-5 | Os transcripts em `experimentos/` (no git) contêm o e-mail do usuário (D-016) | Decidir antes de enviar o repositório a um remoto (GitHub etc.) | — |
+| P-6 | Mínimo de **200** caracteres de texto visível na regra de qualidade (a SISTEMA.md dizia 400) (D-025) | Aprovar ou pedir outro valor (`MIN_CARACTERES_UTEIS` em `app/extracao/qualidade.py`) | — |
+| P-7 | Estimativa de **1,5** caracteres por token na entrada da IA (a SISTEMA.md dizia 2,0) (D-038) | Aprovar ou mudar `LLM_CARACTERES_POR_TOKEN` no `.env` | — |
+| P-8 | Tirar as URLs dos links antes de enviar a página à IA (economiza muito em páginas como a Wikipedia; muda a entrada) | Decidir se vale implementar (está em "Próximas etapas" da SISTEMA.md) | — |
+| P-9 | Mandar `X-No-Cache: true` na nova tentativa com shadow DOM (D-039) | Aprovar (gasta tokens só nas páginas que já falharam) | — |
+| P-10 | Status extra `erro_ia` e pastas com horário de Brasília (D-031, D-032) | Só conferir | — |
 
 ---
 
@@ -391,3 +467,8 @@ Formato:
 |---|---|---|---|---|---|
 | 2026-12-09 | experimento | 3 páginas (CDC, Lei 14.181, Wikipedia CDC) | 0 | 0 | sem chave (não conta na cota) |
 | 2026-12-10 | experimento | 13 sites de teste | 228.067 | 228.067 | com chave; Wikipedia "Brasil" = 163.440 |
+| 2026-12-10 | 5 | https://www.mercadolivre.com.br/ (nova tentativa: shadow DOM + browser, teto 30.000) | 72 | 228.139 | ainda insuficiente; Jina serviu snapshot do próprio cache (D-039) |
+| 2026-12-10 | 5 | https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/decreto/d7962.htm (teto 30.000) | 1.994 | 230.133 | ok, relevância alta |
+| 2026-12-10 | 5 | https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html (teto 10.000) | 392 | 230.525 | ok |
+| 2026-12-10 | 5 | https://www.python.org/privacy/ (teto 25.000) | 667 | 231.192 | ok; redireciona para policies.python.org |
+| | | **Total da Fase 5** | **3.125** | | limite da fase: 100.000 |

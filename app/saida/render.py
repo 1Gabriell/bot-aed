@@ -152,6 +152,10 @@ def _limitacoes(rel: RelatorioIA, meta: dict[str, Any]) -> list[str]:
     n = meta.get("trechos_nao_verificados") or 0
     if n:
         itens.append(f"{n} trecho(s) citado(s) pela IA não foram localizados literalmente na página; confira na fonte.")
+    limite = (meta.get("extracao") or {}).get("cortado_no_limite_jina")
+    if limite:
+        itens.append(f"O extrator (Jina) devolveu {inteiro(limite)} tokens, o limite configurado: a página "
+                     "provavelmente foi cortada e o conteúdo pode estar incompleto.")
     aviso = (meta.get("extracao") or {}).get("aviso_jina")
     if aviso:
         itens.append(f"Aviso do extrator: {aviso}")

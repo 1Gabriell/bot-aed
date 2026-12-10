@@ -1,0 +1,42 @@
+(1/13) https://example.com
+  [ok] https://example.com/ | relevância: nenhuma | Jina 341 tokens (cache) | IA claude-haiku-5-5 2.096+921 tokens, API s/ cache US$ 0,000670 | total US$ 0,000553
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013423_example_com
+(2/13) https://books.toscrape.com
+  [ok] https://books.toscrape.com/ | relevância: nenhuma | Jina 2.681 tokens (cache) | IA claude-haiku-5-5 5.706+1.703 tokens, API s/ cache US$ 0,001422 | total US$ 0,000980
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013432_books_toscrape_com
+(3/13) https://quotes.toscrape.com
+  [ok] https://quotes.toscrape.com/ | relevância: nenhuma | Jina 429 tokens (cache) | IA claude-haiku-5-5 2.378+858 tokens, API s/ cache US$ 0,000667 | total US$ 0,000708
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013437_quotes_toscrape_com
+(4/13) https://www.scrapethissite.com/pages/simple/
+  [ok] https://www.scrapethissite.com/pages/simple/ | relevância: nenhuma | Jina 7.651 tokens (cache) | IA claude-haiku-5-5 12.701+1.270 tokens, API s/ cache US$ 0,001905 | total US$ 0,002979
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013445_scrapethissite_com_pages_simple
+(5/13) https://quotes.toscrape.com/js/
+  [ok] https://quotes.toscrape.com/js/ | relevância: nenhuma | Jina 251 tokens (cache) | IA claude-haiku-5-5 2.084+987 tokens, API s/ cache US$ 0,000702 | total US$ 0,000714
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013451_quotes_toscrape_com_js
+(6/13) https://webscraper.io/test-sites/e-commerce/allinone
+  [ok] https://webscraper.io/test-sites/e-commerce/allinone | relevância: baixa | Jina 312 tokens (cache) | IA claude-haiku-5-5 2.210+1.286 tokens, API s/ cache US$ 0,000864 | total US$ 0,000889
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013457_webscraper_io_test_sites_e_commerce_allinone
+(7/13) https://webscraper.io/test-sites/e-commerce/ajax
+  [ok] https://webscraper.io/test-sites/e-commerce/ajax | relevância: baixa | Jina 321 tokens (cache) | IA claude-haiku-5-5 2.239+2.567 tokens, API s/ cache US$ 0,001507 | total US$ 0,001535
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013509_webscraper_io_test_sites_e_commerce_ajax
+(8/13) https://pt.wikipedia.org/wiki/Brasil
+  [parcial (38.5% analisado)] https://pt.wikipedia.org/wiki/Brasil | relevância: baixa | Jina 163.440 tokens (cache) | IA claude-haiku-5-5 103.110+1.887 tokens, API s/ cache US$ 0,056273 | total US$ 0,106845
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013519_pt_wikipedia_org_wiki_brasil
+(9/13) https://www.gov.br/pt-br
+  [ok] https://www.gov.br/pt-br | relevância: media | Jina 5.402 tokens (cache) | IA claude-haiku-5-5 10.865+2.666 tokens, API s/ cache US$ 0,002420 | total US$ 0,003310
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013530_gov_br_pt_br
+(10/13) https://www.ibge.gov.br
+  [ok] https://www.ibge.gov.br/ | relevância: baixa | Jina 16.931 tokens (cache) | IA claude-haiku-5-5 26.710+2.011 tokens, API s/ cache US$ 0,003677 | total US$ 0,006151
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013539_ibge_gov_br
+(11/13) https://www.python.org/about/
+  [ok] https://www.python.org/about/ | relevância: baixa | Jina 4.435 tokens (cache) | IA claude-haiku-5-5 8.588+3.469 tokens, API s/ cache US$ 0,002593 | total US$ 0,003256
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013555_python_org_about
+(12/13) https://www.mercadolivre.com.br
+  [falha_extracao] https://www.mercadolivre.com.br/ | relevância: - | Jina 72 tokens (cobrados agora: 72) | IA não chamada | total US$ 0,000004
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013556_mercadolivre_com_br
+(13/13) https://www.amazon.com.br
+  [ok] https://www.amazon.com.br/ | relevância: media | Jina 25.801 tokens (cache) | IA claude-haiku-5-5 39.669+5.389 tokens, API s/ cache US$ 0,006661 | total US$ 0,010432
+    pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013619_amazon_com_br
+Concluído: 12 com relatório, 1 com falha/erro, de 13 URLs. Saídas em /home/gabri/projetos/bot_direito/saidas
+Jina nesta execução: 72 tokens | consumido total: 228.139 | restante da cota: 9.771.861
+saida=0

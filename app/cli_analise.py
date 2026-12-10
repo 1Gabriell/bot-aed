@@ -23,7 +23,7 @@ def _resumo(r: ResultadoAnalise) -> str:
     else:
         ia_txt = "IA não chamada" + (f" (erro: {ia.get('erro')})" if ia.get("erro") else "")
     rel = (r.relatorio or {}).get("relevancia_juridica", "-")
-    extra = f" ({ia.get('pct_analisado')}% analisado)" if r.status == "parcial" else ""
+    extra = f" ({str(ia.get('pct_analisado')).replace('.', ',')}% analisado)" if r.status == "parcial" else ""
     return (f"[{r.status}{extra}] {r.url} | relevância: {rel} | {jina} | {ia_txt} | "
             f"total {fmt_usd(r.custo_total_usd)}\n  pasta: {r.pasta}")
 

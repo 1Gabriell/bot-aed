@@ -446,15 +446,18 @@ Ao fim de cada fase: testes passando, `DECISOES.md` atualizado e commit
 
 ## 12. Critérios de pronto do MVP
 
-- [ ] `pytest` passa sem rede (Jina e IA simulados).
-- [ ] `python -m app analisar <url>` gera `saidas/<data>/<hora_slug>/` com relatório, JSON, conteúdo e metadados.
-- [ ] Toda chamada ao Jina e à IA aparece em `data/usage.db` com tokens, custo e `trace_id`.
-- [ ] `python -m app orcamento` mostra o consumo correto do Jina (semente + chamadas novas).
-- [ ] É impossível ultrapassar `JINA_LIMITE_TOTAL` (teste cobrindo isso).
-- [ ] Mercado Livre: falha de extração explicada, sem chamar a IA (ou sucesso com shadow DOM).
-- [ ] Wikipedia "Brasil": relatório marcado como parcial, com a porcentagem.
-- [ ] `DECISOES.md` com todas as decisões e o log de consumo do Jina.
-- [ ] `experimentos/<data>-e2e/RESULTADOS.md` escrito.
+- [x] `pytest` passa sem rede (Jina e IA simulados).
+- [x] `python -m app analisar <url>` gera `saidas/<data>/<hora_slug>/` com relatório, JSON, conteúdo e metadados.
+- [x] Toda chamada ao Jina e à IA aparece em `data/usage.db` com tokens, custo e `trace_id`.
+- [x] `python -m app orcamento` mostra o consumo correto do Jina (semente + chamadas novas).
+- [x] É impossível ultrapassar `JINA_LIMITE_TOTAL` (teste cobrindo isso).
+- [x] Mercado Livre: falha de extração explicada, sem chamar a IA (ou sucesso com shadow DOM).
+- [x] Wikipedia "Brasil": relatório marcado como parcial, com a porcentagem.
+- [x] `DECISOES.md` com todas as decisões e o log de consumo do Jina.
+- [x] `experimentos/<data>-e2e/RESULTADOS.md` escrito.
+
+(Marcados pelo Claude Code em 2026-12-10, ao fim da Fase 5. Evidências: `pytest`, `saidas/2026-12-10/`,
+`experimentos/2026-12-10-e2e/RESULTADOS.md`.)
 
 ## 13. Próximas etapas (não fazer agora)
 
@@ -463,3 +466,15 @@ Ao fim de cada fase: testes passando, `DECISOES.md` atualizado e commit
 - Seguir links internos importantes (termos de uso, política de privacidade, "quem somos").
 - Prova técnica: guardar hash e captura (screenshot do Jina, `X-Respond-With: screenshot`) para cadeia de custódia.
 - Trocar o backend para `anthropic_api` e medir o custo real (MEDICAO_DE_CUSTOS.md, seção 6, método B).
+- (anotado pelo Claude Code na construção, 2026-12-10)
+  - Importador de transcripts do Claude Code (`origin=dev_claude_code`), previsto na
+    MEDICAO_DE_CUSTOS.md seção 10 (DECISOES.md D-021).
+  - Guarda de orçamento entre processos: as reservas em andamento são contadas só dentro do
+    processo (D-019). Dois processos chamando o Jina ao mesmo tempo podem passar juntos pela
+    guarda. Solução possível: reserva gravada no SQLite (`BEGIN IMMEDIATE`).
+  - Desligar o raciocínio (thinking) do Haiku no backend `claude_cli`, se o CLI permitir
+    (hoje ~50% dos tokens de saída são de thinking, D-027).
+  - Tirar as URLs dos links (`[texto](url)` → `texto`) antes de enviar a página à IA: a
+    Wikipedia "Brasil" cai de 493 mil para ~144 mil caracteres (D-038). Muda a entrada da IA.
+  - Na nova tentativa com shadow DOM, mandar também `X-No-Cache: true` (D-039).
+  - Conversor `relatorio.json` → mensagem de WhatsApp (o envelope `versao_formato: 1` já está pronto, D-033).

@@ -131,7 +131,7 @@ async def test_wikipedia_parcial_com_porcentagem(semeado, settings):
     r = await pipeline.analisar_url("https://pt.wikipedia.org/wiki/Brasil", backend=ia)
     assert r.status == "parcial"
     pct = r.metadados["ia"]["pct_analisado"]
-    assert 36 <= pct <= 39
+    assert 27 <= pct <= 29  # 95 mil tokens x 1,5 caracteres = 142.500 de 493.580 (D-038)
     md = Path(r.pasta, "relatorio.md").read_text()
     assert f"**Status:** parcial ({str(pct).replace('.', ',')}% analisado)" in md
     assert "só os primeiros" in md
@@ -292,3 +292,21 @@ def test_api_recusa_cliente_remoto(semeado):
 
     c = TestClient(app, client=("203.0.113.9", 5555))
     assert c.get("/health").status_code == 403
+
+
+async def test_pagina_no_limite_do_jina_e_sinalizada(settings, store, monkeypatch):
+    from app import config
+
+    s = settings.model_copy(update={"jina_max_tokens_por_pagina": 2681})
+    monkeypatch.setattr(config, "get_settings", lambda: s)
+    ia = BackendFalso([relatorio_valido(informacoes_uteis=[])], store)
+    with respx.mock() as m:
+        m.get(url__startswith=BASE_URL).mock(return_value=resposta_jina(fixture("books_toscrape_com")))
+        r = await pipeline.analisar_url("https://books.toscrape.com", backend=ia)
+    assert r.metadados["extracao"]["cortado_no_limite_jina"] == 2681
+    assert "provavelmente foi cortada" in Path(r.pasta, "relatorio.md").read_text()
+
+
+async def test_pagina_abaixo_do_limite_nao_e_sinalizada(semeado, settings):
+    r = await pipeline.analisar_url("https://example.com", backend=BackendFalso([relatorio_valido()], semeado))
+    assert r.metadados["extracao"]["cortado_no_limite_jina"] is None

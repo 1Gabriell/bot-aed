@@ -1,0 +1,13 @@
+https://example.com
+https://books.toscrape.com
+https://quotes.toscrape.com
+https://www.scrapethissite.com/pages/simple/
+https://quotes.toscrape.com/js/
+https://webscraper.io/test-sites/e-commerce/allinone
+https://webscraper.io/test-sites/e-commerce/ajax
+https://pt.wikipedia.org/wiki/Brasil
+https://www.gov.br/pt-br
+https://www.ibge.gov.br
+https://www.python.org/about/
+https://www.mercadolivre.com.br
+https://www.amazon.com.br

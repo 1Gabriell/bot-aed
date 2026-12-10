@@ -1,0 +1,9 @@
+[ok] https://books.toscrape.com/ | relevância: nenhuma | Jina 2.681 tokens (cache) | IA claude-sonnet-5-5 5.685+655 tokens, API s/ cache US$ 0,017920 | total US$ 0,029286
+  pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013852_books_toscrape_com
+Jina nesta execução: 0 tokens | consumido total: 231.192 | restante da cota: 9.768.808
+[ok] https://www.gov.br/pt-br | relevância: media | Jina 5.402 tokens (cache) | IA claude-sonnet-5-5 10.845+2.330 tokens, API s/ cache US$ 0,044990 | total US$ 0,062647
+  pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013907_gov_br_pt_br
+Jina nesta execução: 0 tokens | consumido total: 231.192 | restante da cota: 9.768.808
+[ok] https://www.amazon.com.br/ | relevância: media | Jina 25.801 tokens (cache) | IA claude-sonnet-5-5 39.647+2.716 tokens, API s/ cache US$ 0,106454 | total US$ 0,181715
+  pasta: /home/gabri/projetos/bot_direito/saidas/2026-12-10/013924_amazon_com_br
+Jina nesta execução: 0 tokens | consumido total: 231.192 | restante da cota: 9.768.808

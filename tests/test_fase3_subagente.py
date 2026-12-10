@@ -132,10 +132,16 @@ def test_corte_em_95_mil_tokens_wikipedia():
     assert c.tokens_estimados_total == pytest.approx(len(WIKI) / 2, abs=1)
 
 
+def test_padrao_1_5_caracteres_por_token_wikipedia():
+    c = preparar_conteudo(WIKI, 95_000)
+    assert c.caracteres_analisados <= 142_500
+    assert 27 <= c.pct_analisado <= 29
+
+
 def test_sem_corte_quando_cabe():
-    c = preparar_conteudo("a" * 190_000, 95_000)
+    c = preparar_conteudo("a" * 190_000, 95_000, 2.0)
     assert not c.parcial and c.pct_analisado == 100.0
-    c2 = preparar_conteudo("a" * 190_001, 95_000)
+    c2 = preparar_conteudo("a" * 190_001, 95_000, 2.0)
     assert c2.parcial
 
 
@@ -145,7 +151,7 @@ async def test_parcial_informado_na_mensagem():
     assert r.parcial
     pct = f"{r.pct_analisado:.0f}"
     assert f"Conteúdo parcial: sim, {pct}% do total" in b.chamadas[0]["user"]
-    assert len(b.chamadas[0]["user"]) < 192_000
+    assert len(b.chamadas[0]["user"]) < 95_000 * 1.5 + 2_000
 
 
 def test_schema_tolerante_a_acentos_e_limites():
@@ -301,3 +307,24 @@ def test_so_backends_py_chama_a_ia():
             assert not re.search(r"^\s*(import anthropic|from anthropic)", t, re.M), p
             assert "messages.create" not in t, p
             assert "create_subprocess_exec" not in t, p
+
+
+def test_trecho_literal_com_link_markdown_cortado():
+    from app.ia.subagente import normalizar_simples
+
+    fonte = "Rodapé: [Condições de Uso](https://x.com.br/cou?a=1&b_=2) | [Privacidade](https://x.com.br/p)"
+    trecho = "Condições de Uso](https://x.com.br/cou?a=1&b_=2)"
+    assert not trecho_existe(trecho, normalizar_texto(fonte))  # só a forma sem markdown falharia
+    assert trecho_existe(trecho, normalizar_texto(fonte), normalizar_simples(fonte))
+    # valor trocado continua sendo pego (caso real do Sonnet na Amazon)
+    fonte2 = "De:R$4.799,90 R$4.799,90 16% off"
+    assert not trecho_existe("De:R$4.799,90 R$3.999,90 16% off", normalizar_texto(fonte2), normalizar_simples(fonte2))
+
+
+def test_trecho_com_palavras_quebradas_na_fonte():
+    from app.ia.subagente import normalizar_simples
+
+    fonte = "I  I - fornecer ferramentas  eficazes  nas etapas  ante  riores à finalização  ;"
+    trecho = "II - fornecer ferramentas eficazes nas etapas anteriores à finalização;"
+    assert trecho_existe(trecho, normalizar_texto(fonte), normalizar_simples(fonte))
+    assert not trecho_existe("II - fornecer ferramentas ineficazes", normalizar_texto(fonte), normalizar_simples(fonte))
