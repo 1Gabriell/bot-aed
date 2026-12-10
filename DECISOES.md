@@ -687,6 +687,40 @@ Formato:
     por processo), 0 falhas de conferência.
   - O `saidas/indice.csv` antigo foi arquivado como `indice_ate_2026-12-10.csv` (item 6).
 
+
+### D-054 — Fase 9: casos reais, OAB das amostras e aviso de publicações fora da linha do tempo
+- Data: 2026-12-10 | Fase: 9 | Autor: usuário + Claude Code
+- Status: aceita
+- Decisão:
+  1. OAB do caso real (P-11): **o usuário escolheu usar uma OAB das amostras** (a mesma do
+     reconhecimento da Fase 7, D-052), em vez de uma própria. O número fica só em `data/`.
+  2. Casos escolhidos de forma determinística em `scripts/fase9_djen.py`, a partir das
+     amostras de 2026-12-10: 3 processos (texto curto, médio e o mais longo, de 18 mil
+     caracteres), os mesmos 3 com Sonnet (DJEN pelo cache), 1 parte de um edital (`meio=E`, 30
+     dias, até 5 processos), 1 número fictício com DV válido (sem resultado) e a OAB (até 10
+     processos). O script trava em 60 requisições e 30 processos.
+  3. Problema encontrado no processo A (21 comunicações): a IA lista no máximo 15 itens e a linha
+     do tempo não avisava que faltavam publicações. O `relatorio.md` agora diz quantas
+     publicações enviadas ficaram fora e a data da mais antiga (teste em `test_fase8_djen_ia.py`).
+  4. Conferidor: a data por extenso aceita o número também por extenso entre parênteses ("dia 5
+     ( cinco ) de abril de 2027"), que antes dava falso negativo no evento.
+  5. Último ato: o prompt (igual à especificação) pede só `"data"`, e a IA às vezes dá a data do
+     ato, citada no texto, em vez da data de publicação. O conferidor aceita as duas, desde que
+     a data esteja no texto daquela publicação. O relatório mostra sempre a data de publicação
+     tirada da fonte (`UltimoAto.data_publicacao`) e, se diferente, "(ato de DD/MM/AAAA)". Ao
+     conferir de novo, offline, os relatórios reais, as 3 falhas do caso OAB caíram para 0.
+  6. `djen_processo.max_tokens_saida` passou de 3000 (especificação, seção 4) para **6000**. O
+     JSON final dos processos longos tem cerca de 3.200 a 3.800 tokens, e o Sonnet informou até
+     5.488 de saída: pela API, o teto de 3000 cortaria o relatório (`erro_formato`). O
+     `claude_cli` ignora esse teto.
+  7. Comparação de modelos (3 processos): o Sonnet custa 9,7× mais (US$ 0,23 contra US$ 0,024),
+     é 2,3× mais rápido e tem pontos de atenção melhores em decisões longas de 2º grau, com as
+     mesmas 0 falhas de conferência. **O Haiku continua como padrão**; o Sonnet fica opcional por
+     `--modelo`/`LLM_MODELO_DJEN_PROCESSO`.
+- Evidência: `experimentos/2026-12-10-djen/RESULTADOS.md` e `metricas.json`. Foram 7 requisições
+  ao DJEN (teto 60), 1 delas HTTP 500 resolvida pela nova tentativa, e 14 processos analisados
+  (teto 30).
+
 ---
 
 ## Pendências de confirmação
@@ -703,7 +737,7 @@ Formato:
 | P-8 | Tirar as URLs dos links antes de enviar a página à IA (economiza muito em páginas como a Wikipedia; muda a entrada) | Decidir se vale implementar (está em "Próximas etapas" da SISTEMA.md) | — |
 | P-9 | Mandar `X-No-Cache: true` na nova tentativa com shadow DOM (D-039) | Aprovar (gasta tokens só nas páginas que já falharam) | — |
 | P-10 | Status extra `erro_ia` e pastas com horário de Brasília (D-031, D-032) | Só conferir | — |
-| P-11 | OAB para o teste real da Fase 9 (SISTEMA_DJEN.md) | O Claude Code pergunta ao usuário antes de consultar | — |
+| P-11 | OAB para o teste real da Fase 9 (SISTEMA_DJEN.md) | O Claude Code pergunta ao usuário antes de consultar | Usuário escolheu uma OAB das amostras (D-054) |
 | P-12 | Uso do DataJud: interno/acadêmico ou produto comercial? (termo de uso, D-047) | Decisão do usuário | — |
 
 ---

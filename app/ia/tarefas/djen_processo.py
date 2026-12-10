@@ -124,7 +124,9 @@ def ler_data(s: str | None) -> date | None:
 
 def data_no_texto(d: date, texto_norm: str) -> bool:
     numerica = rf"(?<!\d)0?{d.day}[/.]0?{d.month}[/.]{d.year}(?!\d)"
-    extenso = rf"(?<!\d)0?{d.day}(?:º|o)?\s*(?:de\s+)?{MESES[d.month - 1]}\s*(?:de\s+)?{d.year}(?!\d)"
+    # "5 de abril de 2027", "5º de abril", "dia 5 (cinco) de abril de 2027" (Fase 9, D-054)
+    extenso = (rf"(?<!\d)0?{d.day}(?:º|o)?\s*(?:\(\s*[a-z ]{{2,30}}\s*\)\s*)?(?:de\s+)?{MESES[d.month - 1]}"
+               rf"\s*(?:de\s+)?{d.year}(?!\d)")
     return bool(re.search(numerica, texto_norm) or re.search(extenso, texto_norm))
 
 
@@ -180,7 +182,12 @@ def verificar_relatorio(rel: RelatorioDJEN, enviadas: list[Comunicacao]) -> Veri
         _verificar_item(item, por_id.get(item.id), fonte, norm, ver)
     if rel.ultimo_ato is not None:
         c = por_id.get(rel.ultimo_ato.id)
-        rel.ultimo_ato.verificado = c is not None and _mesma_data(rel.ultimo_ato.data, c.data_disponibilizacao)
+        # Aceita a data de publicação ou a data do ato citada no texto daquela publicação (D-054);
+        # o relatório mostra sempre a data de publicação tirada da fonte.
+        d = ler_data(rel.ultimo_ato.data)
+        rel.ultimo_ato.data_publicacao = c.data_disponibilizacao.isoformat() if c is not None else None
+        rel.ultimo_ato.verificado = c is not None and d is not None and (
+            d == c.data_disponibilizacao or data_no_texto(d, norm(c)))
         if not rel.ultimo_ato.verificado:
             ver.somar("ultimo_ato")
     return ver

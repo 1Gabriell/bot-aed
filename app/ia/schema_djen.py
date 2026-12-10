@@ -31,6 +31,7 @@ class UltimoAto(_Base):
     data: str
     descricao: str
     verificado: bool | None = None
+    data_publicacao: str | None = None  # preenchida pela conferência, a partir da fonte
 
 
 class Prazo(_Base):

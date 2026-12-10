@@ -39,6 +39,7 @@ from app.saida.render_djen import (
     data_ia_br,
     render_erro_processo,
     render_falha_fonte,
+    texto_ultimo_ato,
     render_relatorio_processo,
     render_resumo_consulta,
     render_resumo_sem_ia,
@@ -200,7 +201,7 @@ def _resumo_linha(a: AnaliseProcesso, relatorio_rel: str | None, custo: float) -
         prazos = "; ".join(f"{i.prazo.quantidade_texto} {i.prazo.unidade} ({data_ia_br(i.data)})"
                            for i in rel.comunicacoes if i.prazo)
         if rel.ultimo_ato:
-            ultimo = f"{data_ia_br(rel.ultimo_ato.data)} — {rel.ultimo_ato.descricao}"
+            ultimo = texto_ultimo_ato(rel.ultimo_ato)
     if not ultimo and a.processo.ultima:
         u = a.processo.ultima
         ultimo = f"{u.data_disponibilizacao.strftime('%d/%m/%Y')} — {u.tipo_documento or ''}"

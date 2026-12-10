@@ -28,7 +28,16 @@ from app.fontes.djen.consulta import consulta_oab, consulta_processo
 from app.fontes.djen.normalizar import agrupar_por_processo, normalizar_itens
 from app.ia.backends import ErroIA, RespostaIA
 from app.ia.schema_djen import RelatorioDJEN
-from app.ia.tarefas.djen_processo import EntradaProcesso, TarefaDjenProcesso, montar_mensagem, verificar_relatorio
+from app.ia.tarefas.djen_processo import (
+    EntradaProcesso,
+    TarefaDjenProcesso,
+    _norm,
+    data_no_texto,
+    montar_mensagem,
+    verificar_relatorio,
+)
+
+from app.saida.render_djen import texto_ultimo_ato
 
 from .fakes import BackendFalso
 
@@ -138,7 +147,7 @@ def test_modelo_da_tarefa_djen(djen):
     from app.ia.modelos import resolver
 
     r = resolver("djen_processo", settings=djen)
-    assert (r.modelo, r.max_tokens_saida, r.versao_prompt) == ("claude-haiku-5-5", 3000, "djen_processo_v1")
+    assert (r.modelo, r.max_tokens_saida, r.versao_prompt) == ("claude-haiku-5-5", 6000, "djen_processo_v1")
     s = djen.model_copy(update={"llm_modelo_djen_processo": "sonnet"})
     assert resolver("djen_processo", settings=s).modelo == "claude-sonnet-5-5"
     assert resolver("relatorio_pagina", settings=s).modelo == "claude-haiku-5-5"  # só a tarefa DJEN mudou
@@ -151,7 +160,7 @@ async def test_processo_ok_relatorio_completo(djen, store):
     with respx.mock() as m:
         _mock(m, fixture("comunicacoes_processo"))
         r = await consultar(consulta_processo(NUM), backend=ia, store=store)
-    assert r.status == "ok" and len(ia.chamadas) == 1 and ia.max_tokens == [3000]
+    assert r.status == "ok" and len(ia.chamadas) == 1 and ia.max_tokens == [6000]
     pasta = Path(r.pasta)
     assert sorted(p.name for p in pasta.iterdir()) == ["consulta.json", "fonte.json", "metadados.json",
                                                        "relatorio.json", "relatorio.md"]
@@ -446,3 +455,41 @@ def test_api_djen(djen, store, monkeypatch):
         assert cli.post("/djen/parte", json={"nome_parte": "Maria", "sigla_tribunal": "TJBA",
                                              "desde": "2026-11-01", "ate": "2026-11-30"}).status_code == 422
         assert cli.post("/djen/processo", json={"numero_processo": NUM, "modelo": "gpt-x"}).status_code == 422
+
+
+async def test_publicacoes_fora_da_linha_do_tempo_sao_avisadas(djen, store):
+    # Fase 9: processo com mais publicações do que a IA listou (limite de 15 itens)
+    def regras(user):
+        r = resposta_ia(user)
+        r["comunicacoes"] = r["comunicacoes"][-1:]  # a IA listou só a mais recente
+        return r
+
+    with respx.mock() as m:
+        _mock(m, fixture("comunicacoes_processo"))
+        r = await consultar(consulta_processo(NUM), backend=BackendDjen(store, regras), store=store)
+    md = Path(r.pasta, "relatorio.md").read_text()
+    assert "2 publicação(ões) enviada(s) à IA não aparece(m) na linha do tempo" in md
+    assert "a mais antiga delas é de 01/12/2026" in md
+
+
+def test_data_com_numero_por_extenso_entre_parenteses():
+    # Fase 9: "dia 5 ( cinco ) de abril de 2027" era falso negativo na conferência do evento
+    t = _norm("designada para o dia 5 ( cinco ) de abril de 2027, às 14:40 horas")
+    assert data_no_texto(date(2027, 4, 5), t)
+    assert not data_no_texto(date(2027, 4, 6), t)
+
+
+def test_ultimo_ato_com_data_do_ato_citada_no_texto(djen):
+    # Fase 9: a IA deu a data do ato (presente no texto: "08 de dezembro de 2026"), não a da publicação
+    p = _processo()[0]
+    user, enviadas = montar_mensagem(EntradaProcesso(p, "2026-12-10T13:00:00Z"))
+    bruto = resposta_ia(user)
+    bruto["ultimo_ato"].update(id=910004, data="2026-12-08")
+    rel = RelatorioDJEN.model_validate(bruto)
+    assert verificar_relatorio(rel, enviadas).falhas["ultimo_ato"] == 0
+    assert rel.ultimo_ato.verificado is True and rel.ultimo_ato.data_publicacao == "2026-12-09"
+    assert texto_ultimo_ato(rel.ultimo_ato).startswith("publicado em 09/12/2026 (ato de 08/12/2026) — ")
+
+    bruto["ultimo_ato"].update(data="2026-11-02")  # data que não está no texto
+    rel2 = RelatorioDJEN.model_validate(bruto)
+    assert verificar_relatorio(rel2, enviadas).falhas["ultimo_ato"] == 1

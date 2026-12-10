@@ -186,6 +186,16 @@ def data_ia_br(s: str | None) -> str:
     return data_br(d) if d else _celula(s)
 
 
+def texto_ultimo_ato(u: Any) -> str:
+    """'DD/MM/AAAA — descrição', com a data de publicação da fonte e, se diferente, a data do ato."""
+    pub, ato = _data_ia(u.data_publicacao), _data_ia(u.data)
+    if pub and ato and ato != pub:
+        quando = f"publicado em {data_br(pub)} (ato de {data_br(ato)})"
+    else:
+        quando = data_br(pub) if pub else data_ia_br(u.data)
+    return f"{quando} — {u.descricao}"
+
+
 def _nc(ok: bool | None) -> str:
     return NAO_CONFERIDO if ok is False else ""
 
@@ -227,7 +237,7 @@ def render_relatorio_processo(rel: RelatorioDJEN, p: ProcessoDJEN, meta: dict[st
     linhas += ["## Situação", "", rel.resumo_situacao.strip(), ""]
     if rel.ultimo_ato:
         u = rel.ultimo_ato
-        linhas += [f"**Último ato:** {data_ia_br(u.data)} — {u.descricao} (id {u.id}){_nc(u.verificado)}", ""]
+        linhas += [f"**Último ato:** {texto_ultimo_ato(u)} (id {u.id}){_nc(u.verificado)}", ""]
 
     eventos = [i for i in rel.comunicacoes if i.evento_agendado]
     linhas += ["## Próximos eventos", ""]
@@ -286,17 +296,25 @@ def render_relatorio_processo(rel: RelatorioDJEN, p: ProcessoDJEN, meta: dict[st
         for cid in sorted(set(canc_ia) - {c.id for c in canc}):
             linhas.append(f"- id {cid}: a IA citou como cancelada, mas a publicação está ativa{NAO_CONFERIDO}.")
         linhas.append("")
-    limit = _limitacoes(rel, meta)
+    limit = _limitacoes(rel, meta, p)
     if limit:
         linhas += ["## Limitações", ""] + [f"- {x}" for x in limit] + [""]
     linhas += ["---", _rodape(meta)]
     return "\n".join(linhas) + "\n"
 
 
-def _limitacoes(rel: RelatorioDJEN, meta: dict[str, Any]) -> list[str]:
+def _limitacoes(rel: RelatorioDJEN, meta: dict[str, Any], p: ProcessoDJEN | None = None) -> list[str]:
     ia = meta.get("ia") or {}
     out = list(rel.limitacoes)
     prep = ia.get("preparacao") or {}
+    if p is not None:
+        enviados = set(prep.get("ids_enviados") or [c.id for c in p.comunicacoes])
+        listados = {i.id for i in rel.comunicacoes}
+        fora = [c for c in p.comunicacoes if c.ativa and c.id in enviados and c.id not in listados]
+        if fora:
+            out.append(f"{len(fora)} publicação(ões) enviada(s) à IA não aparece(m) na linha do tempo (a IA lista no "
+                       f"máximo 15, priorizando as mais recentes); a mais antiga delas é de "
+                       f"{data_br(min(c.data_disponibilizacao for c in fora))}. Veja `fonte.json`.")
     if prep.get("omitidas"):
         out.append(f"{prep['omitidas']} comunicação(ões) mais antiga(s) não foram enviadas à IA por tamanho "
                    f"(limite DJEN_MAX_TOKENS_ENTRADA_PROCESSO); veja `fonte.json`.")
