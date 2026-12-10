@@ -26,10 +26,10 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import config  # noqa: E402
-from app.fluxos.djen import ResultadoFluxoDJEN, consultar  # noqa: E402
-from app.fontes import processo_cnj  # noqa: E402
-from app.fontes.djen.consulta import ConsultaDJEN, consulta_oab, consulta_parte, consulta_processo  # noqa: E402
+from app.djen import processo_cnj  # noqa: E402
+from app.djen.consulta import ConsultaDJEN, consulta_oab, consulta_parte, consulta_processo  # noqa: E402
+from app.djen.fluxo import ResultadoFluxoDJEN, consultar  # noqa: E402
+from app.nucleo import config  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 AMOSTRA = RAIZ / "data" / "amostras" / "djen" / "2026-12-10"

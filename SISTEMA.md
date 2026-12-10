@@ -7,6 +7,10 @@
 > **Fases 0 a 5: concluídas. Próximas: Fases 6 a 9 (DJEN, motor de IA genérico, modelos
 > trocáveis) em `SISTEMA_DJEN.md`.** Leia também a seção 10 de lá (dados pessoais: o repositório
 > é público).
+>
+> **Estrutura reorganizada depois da Fase 9 (D-055):** o código está em `app/nucleo/`,
+> `app/web/` e `app/djen/`. Os caminhos citados abaixo são os da época da construção; o mapa
+> antigo → novo está no D-055 do `DECISOES.md`.
 
 ## 1. Objetivo
 

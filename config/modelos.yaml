@@ -23,7 +23,7 @@ tarefas:
 
 # Qual backend atende cada provedor. Para 'anthropic', LLM_BACKEND decide:
 # claude_cli (assinatura, desenvolvimento) ou anthropic_api (produção).
-# Provedor novo: classe em app/ia/backends.py (registrada em BACKENDS), preços em pricing.yaml
+# Provedor novo: classe em app/nucleo/ia/backends.py (registrada em BACKENDS), preços em pricing.yaml
 # e uma entrada aqui.
 provedores:
   anthropic: {backends: [claude_cli, anthropic_api]}

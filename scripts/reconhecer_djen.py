@@ -1,7 +1,7 @@
 """Reconhecimento ao vivo da API do DJEN (SISTEMA_DJEN.md, Fase 7). No máximo 13 requisições.
 
 Responde às 7 perguntas da Fase 7 usando um item das amostras reais de `data/amostras/djen/`.
-Todas as chamadas passam por `app/fontes/djen/cliente.py` (ritmo, registro em `external_calls`).
+Todas as chamadas passam por `app/djen/cliente.py` (ritmo, registro em `external_calls`).
 As respostas completas (com nomes) ficam só em `data/amostras/djen/<data>/reconhecimento/`
 (fora do git). Na tela e no `resumo.json` aparecem só contagens e respostas sim/não.
 
@@ -21,10 +21,10 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import config  # noqa: E402
-from app.dependencias import cliente_djen  # noqa: E402
-from app.fontes.djen.cliente import ClienteDJEN, ErroDJEN  # noqa: E402
-from app.usage import context  # noqa: E402
+from app.djen.cliente import ClienteDJEN, ErroDJEN  # noqa: E402
+from app.djen.dependencias import cliente_djen  # noqa: E402
+from app.nucleo import config  # noqa: E402
+from app.nucleo.usage import context  # noqa: E402
 
 MAX_REQUISICOES = 13
 

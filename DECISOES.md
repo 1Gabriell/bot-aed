@@ -721,6 +721,83 @@ Formato:
   ao DJEN (teto 60), 1 delas HTTP 500 resolvida pela nova tentativa, e 14 processos analisados
   (teto 30).
 
+
+### D-055 — Separação do projeto em núcleo, web e djen (opção A: mesmo repositório)
+- Data: 2026-12-10 | Fase: pós-9 | Autor: usuário + Claude Code
+- Status: aceita
+- Contexto: o usuário pediu para separar a parte de extração de sites (Jina) da parte do DJEN.
+  Foram apresentadas três opções: (A) pacotes separados no mesmo repositório, (B) três pacotes
+  instaláveis e (C) dois repositórios. O usuário escolheu a **A**, que também é o primeiro passo
+  de B e C.
+- Decisão:
+  1. Estrutura:
+     - `app/nucleo/` é o que as duas partes usam: `config.py`, `formato.py`, `gravar.py`,
+       `cli.py` (custos), `usage/` (context, pricing, store) e `ia/` (backends, modelos, motor,
+       verificacao, tarefa, schema_base, prompts);
+     - `app/web/` é a extração de sites: `extracao/`, `orcamento.py` (cota do Jina), `schema.py`,
+       `relatorio_pagina.py`, `fluxo.py`, `render.py`, `cli.py`, `api.py` e `dependencias.py`;
+     - `app/djen/` é o DJEN: `processo_cnj.py`, `cliente.py`, `cache.py`, `consulta.py`,
+       `modelos.py`, `normalizar.py`, `schema.py`, `tarefa.py`, `fluxo.py`, `render.py`,
+       `cli.py`, `api.py` e `dependencias.py`;
+     - em `app/` ficam só os pontos de entrada, que montam as partes: `__init__.py` (VERSAO),
+       `__main__.py` (CLI) e `api.py` (FastAPI com um router por parte).
+  2. Regra de dependência, garantida por teste (`tests/test_arquitetura.py`): `nucleo` não
+     importa `web` nem `djen`, e `web` e `djen` não importam um do outro. Só `app/__main__.py` e
+     `app/api.py` conhecem as duas partes. Os 5 empréstimos que o DJEN fazia da parte web foram
+     para o núcleo:
+     - `usd`, `inteiro`, `para_brasilia` e `BRASILIA` → `nucleo/formato.py`;
+     - `fmt_int` e `fmt_usd` → `nucleo/formato.py`;
+     - `_Base` e os validadores de enum e de lista → `nucleo/ia/schema_base.py`;
+     - `carregar_prompt` → `nucleo/ia/prompts.py`.
+     O teste novo achou mais uma dependência escondida: o `gravar.py` do núcleo usava `slug_url`,
+     da parte web. A pasta com o nome da URL passou a ser montada no fluxo web
+     (`criar_pasta_nomeada(..., slug_url(url), ...)`) e o `criar_pasta` saiu do núcleo.
+  3. Continuam compartilhados, como antes: um `.env` e uma classe `Settings`, um
+     `data/usage.db` (custo total num lugar só), `config/modelos.yaml`, `config/pricing.yaml`,
+     `prompts/`, `saidas/` e `indice.csv` (coluna `fluxo`). O `store` continua com as consultas
+     da cota do Jina, que são SQL sobre a tabela comum e não importam a parte web.
+  4. Ligar e desligar partes: `PARTES=web,djen` no `.env` (padrão: as duas). A CLI e a API só
+     registram os comandos e as rotas das partes ligadas.
+  5. As fachadas de compatibilidade `app/pipeline.py` e `app/ia/subagente.py` (D-044, D-048)
+     foram removidas. Os testes e os scripts importam dos módulos novos. O fluxo web passa a
+     buscar `criar_backend` na hora da chamada, como o fluxo do DJEN.
+  6. Testes divididos em `tests/nucleo/`, `tests/web/` e `tests/djen/`. A mudança neles é só de
+     caminhos (imports, `from ..fakes`, alvos de `monkeypatch`); a lógica fica igual. A exceção
+     é `test_fachadas_reexportam_o_codigo_novo`, removido junto com as fachadas: no lugar dele,
+     `tests/test_arquitetura.py` confere que os caminhos antigos não existem mais (239 + 22 novos
+     = 261 testes). As regras
+     de "um só ponto de saída" para o Jina, o DJEN e a IA seguem, com os caminhos novos
+     (`app/web/extracao/jina.py`, `app/djen/cliente.py` e `app/nucleo/ia/backends.py`).
+  7. `CLAUDE.md` atualizado com os caminhos novos. `SISTEMA.md` e `SISTEMA_DJEN.md` ganham uma
+     nota no topo apontando para o mapa de caminhos abaixo. `experimentos/` não muda.
+- Evidência:
+  - `python -m app analisar https://example.com` funcionou com o Jina vindo do cache (0 tokens).
+  - `scripts/testar_djen_fixtures.py --so processo` funcionou com o Haiku real, com 0 falhas de
+    conferência.
+  - Com `PARTES=djen`, a CLI só oferece `custos` e `djen`.
+- Mapa de caminhos (antigo → novo):
+  - `app/config.py` → `app/nucleo/config.py`
+  - `app/usage/{context,pricing,store}.py` → `app/nucleo/usage/`
+  - `app/usage/budget.py` → `app/web/orcamento.py`
+  - `app/ia/{backends,modelos,motor,verificacao}.py` → `app/nucleo/ia/`
+  - `app/ia/tarefas/base.py` → `app/nucleo/ia/tarefa.py`
+  - `app/saida/gravar.py` → `app/nucleo/gravar.py`
+  - `app/extracao/*` → `app/web/extracao/*`
+  - `app/ia/schema.py` → `app/web/schema.py`
+  - `app/ia/tarefas/relatorio_pagina.py` → `app/web/relatorio_pagina.py`
+  - `app/fluxos/pagina_web.py` (e a fachada `app/pipeline.py`) → `app/web/fluxo.py`
+  - `app/saida/render.py` → `app/web/render.py`
+  - `app/cli_analise.py` → `app/web/cli.py`
+  - `app/fontes/processo_cnj.py` → `app/djen/processo_cnj.py`
+  - `app/fontes/djen/*` → `app/djen/*`
+  - `app/ia/schema_djen.py` → `app/djen/schema.py`
+  - `app/ia/tarefas/djen_processo.py` → `app/djen/tarefa.py`
+  - `app/fluxos/djen.py` → `app/djen/fluxo.py`
+  - `app/saida/render_djen.py` → `app/djen/render.py`
+  - `app/cli_djen.py` → `app/djen/cli.py`
+  - `app/dependencias.py` → `app/web/dependencias.py` e `app/djen/dependencias.py`
+  - `app/cli.py` → `app/nucleo/cli.py` (custos) e `app/web/cli.py` (orçamento)
+
 ---
 
 ## Pendências de confirmação

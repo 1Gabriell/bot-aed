@@ -4,6 +4,10 @@
 > já concluídas). Regras permanentes: `CLAUDE.md`. Toda decisão vai para `DECISOES.md` na hora.
 > Planejado em 2026-12-10. Fatos sobre a API conferidos em `docs/djen_openapi.yml` e em chamadas
 > reais nessa data (amostras em `data/amostras/djen/2026-12-10/`, fora do git).
+>
+> **Estrutura reorganizada depois da Fase 9 (D-055):** o código está em `app/nucleo/`,
+> `app/web/` e `app/djen/`. Os caminhos citados abaixo são os da época da construção; o mapa
+> antigo → novo está no D-055 do `DECISOES.md`.
 
 ## 1. Objetivo
 

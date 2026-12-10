@@ -19,14 +19,14 @@ import respx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import config  # noqa: E402
-from app.fluxos.djen import consultar  # noqa: E402
-from app.fontes.djen.cache import CacheDJEN  # noqa: E402
-from app.fontes.djen.cliente import ClienteDJEN  # noqa: E402
-from app.usage.pricing import tabela_padrao  # noqa: E402
-from app.usage.store import store_padrao  # noqa: E402
-from app.fontes.djen.consulta import consulta_oab, consulta_processo  # noqa: E402
-from app.saida.render import usd  # noqa: E402
+from app.djen.cache import CacheDJEN  # noqa: E402
+from app.djen.cliente import ClienteDJEN  # noqa: E402
+from app.djen.consulta import consulta_oab, consulta_processo  # noqa: E402
+from app.djen.fluxo import consultar  # noqa: E402
+from app.nucleo import config  # noqa: E402
+from app.nucleo.formato import usd  # noqa: E402
+from app.nucleo.usage.pricing import tabela_padrao  # noqa: E402
+from app.nucleo.usage.store import store_padrao  # noqa: E402
 
 FIX = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "djen"
 CASOS = {

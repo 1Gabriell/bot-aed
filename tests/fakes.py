@@ -5,10 +5,10 @@ import json
 from collections.abc import Callable
 from decimal import Decimal
 
-from app.ia.backends import RespostaIA
-from app.usage import context
-from app.usage.pricing import custo_llm, custo_llm_sem_cache, tabela_padrao
-from app.usage.store import UsageStore
+from app.nucleo.ia.backends import RespostaIA
+from app.nucleo.usage import context
+from app.nucleo.usage.pricing import custo_llm, custo_llm_sem_cache, tabela_padrao
+from app.nucleo.usage.store import UsageStore
 
 
 def relatorio_valido(**kw) -> dict:

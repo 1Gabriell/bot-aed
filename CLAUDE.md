@@ -14,6 +14,21 @@ para advogado** com as informações úteis para casos. Fases 6 a 9: consulta as
 3. `MEDICAO_DE_CUSTOS.md` é a referência de como medir tokens e custos. `experimentos/` guarda
    medições reais: **não altere** nada lá dentro (só crie pastas novas).
 
+## Estrutura (D-055)
+
+O código está separado em três partes, com dependência num só sentido (garantida por
+`tests/test_arquitetura.py`):
+
+- `app/nucleo/`: o que as duas partes usam (configuração, `usage/` com custos e `usage.db`,
+  `ia/` com backends, modelos, motor e conferência, gravação em `saidas/`, formatação).
+- `app/web/`: extração de páginas com o Jina e relatório da página (`SISTEMA.md`).
+- `app/djen/`: comunicações do DJEN e relatório de situação processual (`SISTEMA_DJEN.md`).
+- `app/__main__.py` e `app/api.py` só montam as partes ligadas em `PARTES` (padrão: `web,djen`).
+
+`nucleo` não importa `web` nem `djen`, e `web` e `djen` não importam um do outro. O que for
+comum vai para o núcleo. Testes em `tests/nucleo/`, `tests/web/` e `tests/djen/`. Os caminhos
+citados no `SISTEMA.md` e no `SISTEMA_DJEN.md` são os antigos: o mapa está no D-055.
+
 ## Regras que não podem ser quebradas
 
 - **Cota do Jina: 10 milhões de tokens no total, sem renovação.** Testes automatizados nunca
@@ -21,8 +36,8 @@ para advogado** com as informações úteis para casos. Fases 6 a 9: consulta as
   Nunca extraia de novo os 13 sites de teste. Chamadas reais só na Fase 5, até 100 mil tokens no
   total. Para precisar de mais, **pare e pergunte ao usuário**.
 - **Limite por página: 170.000 tokens Jina** (`X-Max-Tokens`), decisão do usuário.
-- Toda chamada ao Jina passa por `app/extracao/jina.py`, toda chamada ao DJEN por
-  `app/fontes/djen/cliente.py`, e toda chamada à IA por `app/ia/backends.py`. Todas registram
+- Toda chamada ao Jina passa por `app/web/extracao/jina.py`, toda chamada ao DJEN por
+  `app/djen/cliente.py`, e toda chamada à IA por `app/nucleo/ia/backends.py`. Todas registram
   uso e custo em `data/usage.db`. Nenhum outro módulo chama essas APIs diretamente.
 - **Modelo de IA nunca fixo no código**: escolha por tarefa em `config/modelos.yaml`
   (SISTEMA_DJEN.md, seção 4).

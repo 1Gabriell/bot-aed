@@ -20,4 +20,4 @@ Para simular paginação, os testes montam as páginas em memória a partir dess
 advogados, e o repositório é público. Amostras reais ficam em `data/amostras/` (ignorado pelo
 git). Para criar uma fixture nova, copie a estrutura de uma amostra real e troque todos os nomes,
 números de OAB, hashes, links e o número do processo por valores fictícios (gerar o dígito
-verificador com `app/fontes/processo_cnj.py`).
+verificador com `app/djen/processo_cnj.py`).

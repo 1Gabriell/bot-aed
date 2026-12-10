@@ -17,12 +17,12 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
-from app import config  # noqa: E402
-from app.dependencias import cache_jina  # noqa: E402
-from app.extracao.cache import VARIANTE_PADRAO, EntradaCache  # noqa: E402
-from app.extracao.url import normalizar_url  # noqa: E402
-from app.usage.pricing import custo_externo, tabela_padrao  # noqa: E402
-from app.usage.store import store_padrao  # noqa: E402
+from app.nucleo import config  # noqa: E402
+from app.nucleo.usage.pricing import custo_externo, tabela_padrao  # noqa: E402
+from app.nucleo.usage.store import store_padrao  # noqa: E402
+from app.web.dependencias import cache_jina  # noqa: E402
+from app.web.extracao.cache import VARIANTE_PADRAO, EntradaCache  # noqa: E402
+from app.web.extracao.url import normalizar_url  # noqa: E402
 
 PASTA = RAIZ / "experimentos" / "2026-12-10-sites-teste"
 TARGET_SEMENTE = "seed:experimentos/2026-12-10-sites-teste"

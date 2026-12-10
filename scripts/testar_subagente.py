@@ -16,15 +16,16 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
-from app import config  # noqa: E402
-from app.dependencias import cache_jina  # noqa: E402
-from app.extracao.jina import pagina_de_resposta  # noqa: E402
-from app.extracao.url import slug_url, validar_url  # noqa: E402
-from app.ia.backends import criar_backend  # noqa: E402
-from app.ia.subagente import analisar_conteudo, carregar_prompt  # noqa: E402
-from app.usage import context  # noqa: E402
-from app.usage.pricing import tabela_padrao  # noqa: E402
-from app.usage.store import store_padrao  # noqa: E402
+from app.nucleo import config  # noqa: E402
+from app.nucleo.ia.backends import criar_backend  # noqa: E402
+from app.nucleo.ia.prompts import carregar_prompt  # noqa: E402
+from app.nucleo.usage import context  # noqa: E402
+from app.nucleo.usage.pricing import tabela_padrao  # noqa: E402
+from app.nucleo.usage.store import store_padrao  # noqa: E402
+from app.web.dependencias import cache_jina  # noqa: E402
+from app.web.extracao.jina import pagina_de_resposta  # noqa: E402
+from app.web.extracao.url import slug_url, validar_url  # noqa: E402
+from app.web.relatorio_pagina import analisar_conteudo  # noqa: E402
 
 
 async def rodar(url: str, modelo: str, backend_nome: str) -> dict:

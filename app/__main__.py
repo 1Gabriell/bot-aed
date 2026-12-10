@@ -1,40 +1,35 @@
-"""CLI: `python -m app <comando>` (SISTEMA.md, seção 9)."""
+"""CLI: `python -m app <comando>` (SISTEMA.md, seção 9; SISTEMA_DJEN.md, seção 8).
+
+Ponto de montagem (D-055): registra os comandos do núcleo e das partes ligadas em `PARTES`.
+"""
 from __future__ import annotations
 
 import argparse
+import importlib
 import sys
+from types import ModuleType
 
-from app.cli import executar
+from app.nucleo import cli as cli_nucleo
+from app.nucleo import config
+
+
+def _modulos_cli() -> list[ModuleType]:
+    partes = config.get_settings().partes_ligadas
+    return [cli_nucleo] + [importlib.import_module(f"app.{p}.cli") for p in partes]
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="python -m app", description="Extrator jurídico de páginas web")
+    p = argparse.ArgumentParser(prog="python -m app", description="bot-aed: relatórios para advogado a partir de "
+                                "páginas web e do DJEN")
     sub = p.add_subparsers(dest="comando", required=True)
-
-    a = sub.add_parser("analisar", help="analisa uma URL e grava o relatório em saidas/")
-    a.add_argument("url")
-    a.add_argument("--modelo", default=None, help="haiku | sonnet | nome completo do modelo")
-    a.add_argument("--backend", choices=["claude_cli", "anthropic_api"], default=None)
-    a.add_argument("--sem-cache", action="store_true", help="força nova extração (passa pela guarda)")
-
-    l = sub.add_parser("lote", help="analisa as URLs de um arquivo (uma por linha)")
-    l.add_argument("arquivo")
-    l.add_argument("--modelo", default=None)
-    l.add_argument("--backend", choices=["claude_cli", "anthropic_api"], default=None)
-    l.add_argument("--sem-cache", action="store_true")
-
-    sub.add_parser("orcamento", help="cota do Jina: total, consumido, restante")
-
-    c = sub.add_parser("custos", help="custos registrados em data/usage.db")
-    c.add_argument("--desde", default=None, help="AAAA-MM-DD")
-    c.add_argument("--por", choices=["url", "modelo", "dia", "origem", "fluxo"], default="dia")
-
-    from app.cli_djen import configurar as configurar_djen
-
-    configurar_djen(sub)
-
+    modulos = _modulos_cli()
+    for m in modulos:
+        m.configurar(sub)
     args = p.parse_args(argv)
-    return executar(args)
+    for m in modulos:
+        if args.comando in m.COMANDOS:
+            return int(m.executar(args))
+    raise SystemExit(f"comando desconhecido: {args.comando}")
 
 
 if __name__ == "__main__":

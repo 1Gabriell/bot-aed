@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from app import config
-from app.config import RAIZ, Settings
+from app.nucleo import config
+from app.nucleo.config import RAIZ, Settings
 
 FIXTURES_JINA = RAIZ / "experimentos" / "2026-12-10-sites-teste" / "raw"
 EXPERIMENTO_SUBAGENTE = RAIZ / "experimentos" / "2026-12-09-subagente-claude-code"
@@ -37,7 +37,8 @@ def settings(tmp_path: Path, monkeypatch) -> Settings:
         jina_espera_retry_s=0,
     )
     monkeypatch.setattr(config, "get_settings", lambda: s)
-    from app.usage import budget, store
+    from app.nucleo.usage import store
+    from app.web import orcamento as budget
 
     monkeypatch.setattr(budget, "_guarda", None)
     monkeypatch.setattr(store, "_stores", {})
@@ -46,6 +47,6 @@ def settings(tmp_path: Path, monkeypatch) -> Settings:
 
 @pytest.fixture
 def store(settings):
-    from app.usage.store import store_padrao
+    from app.nucleo.usage.store import store_padrao
 
     return store_padrao()
