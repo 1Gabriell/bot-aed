@@ -1,4 +1,4 @@
-# CLAUDE.md — bot_direito
+# CLAUDE.md — bot-aed
 
 Sistema que recebe um link, extrai a página com o **Jina Reader** e gera com IA um **relatório
 para advogado** com as informações úteis para casos. Python 3.14 + FastAPI.

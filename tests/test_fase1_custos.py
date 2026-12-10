@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import json
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -21,19 +22,26 @@ from app.usage.pricing import (
 from .conftest import EXPERIMENTO_SUBAGENTE
 
 
+USAGES_EXPERIMENTO = Path(__file__).parent / "fixtures" / "usages_experimento_subagente.json"
+
+
+def _registros_assistant() -> list[dict]:
+    """Registros 'assistant' dos transcripts do experimento, com repetições (D-041).
+
+    Os transcripts completos ficam fora do git (contêm o e-mail do usuário); a fixture guarda
+    só id, modelo e usage de cada registro, na mesma ordem.
+    """
+    return json.loads(USAGES_EXPERIMENTO.read_text())["registros"]
+
+
 def _usages_dos_transcripts():
     """Uma entrada por resposta da API (deduplicada por message.id), como no verificar.py."""
     vistos: set[str] = set()
-    for arq in sorted((EXPERIMENTO_SUBAGENTE / "transcripts").glob("*.jsonl")):
-        for linha in arq.read_text().splitlines():
-            r = json.loads(linha)
-            if r.get("type") != "assistant":
-                continue
-            msg = r["message"]
-            if msg["id"] in vistos:
-                continue
-            vistos.add(msg["id"])
-            yield msg["model"], msg["usage"]
+    for r in _registros_assistant():
+        if r["id"] in vistos:
+            continue
+        vistos.add(r["id"])
+        yield r["model"], r["usage"]
 
 
 def test_recalculo_experimento_bate_exatamente():
@@ -46,10 +54,22 @@ def test_recalculo_experimento_bate_exatamente():
 
 def test_sem_deduplicar_conta_a_mais():
     # garantia de que o teste acima depende da deduplicação (armadilha 1 da seção 5.3)
-    n = 0
-    for arq in (EXPERIMENTO_SUBAGENTE / "transcripts").glob("*.jsonl"):
-        n += sum(1 for l in arq.read_text().splitlines() if json.loads(l).get("type") == "assistant")
-    assert n > len(list(_usages_dos_transcripts()))
+    assert len(_registros_assistant()) > len(list(_usages_dos_transcripts()))
+
+
+def test_fixture_de_usages_bate_com_os_transcripts_locais():
+    # Onde os transcripts completos existem (máquina original), a fixture tem de ser igual a eles.
+    arquivos = sorted((EXPERIMENTO_SUBAGENTE / "transcripts").glob("*.jsonl"))
+    if not any(a.name == "main.jsonl" for a in arquivos):
+        pytest.skip("transcripts completos fora do git (D-041)")
+    locais = []
+    for arq in arquivos:
+        for linha in arq.read_text().splitlines():
+            r = json.loads(linha)
+            if r.get("type") == "assistant":
+                m = r["message"]
+                locais.append({"arquivo": arq.name, "id": m["id"], "model": m["model"], "usage": m["usage"]})
+    assert locais == _registros_assistant()
 
 
 def _uso(prompt: int, output: int = 1000) -> dict:

@@ -1,4 +1,4 @@
-# Medição de tokens e custos — bot_direito
+# Medição de tokens e custos — bot-aed
 
 > Status: referência técnica + plano de implementação do módulo de custos.
 > Criado em 2026-12-09. Preços e comportamento do Claude Code verificados nessa data

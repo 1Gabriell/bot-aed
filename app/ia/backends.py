@@ -115,7 +115,7 @@ class ClaudeCliBackend:
         versao = await self._versao_claude()
         t0 = time.monotonic()
         # cwd fora do projeto: o subagente não pode carregar o CLAUDE.md deste repositório
-        with tempfile.TemporaryDirectory(prefix="bot_direito_ia_") as tmp:
+        with tempfile.TemporaryDirectory(prefix="bot_aed_ia_") as tmp:
             try:
                 proc = await asyncio.create_subprocess_exec(
                     *cmd, cwd=tmp, env=env,

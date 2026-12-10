@@ -16,7 +16,7 @@ from app.pipeline import analisar_url
 from app.usage.pricing import ModeloDesconhecido
 from app.usage.store import store_padrao
 
-app = FastAPI(title="bot_direito — extrator jurídico de páginas web", version="0.1.0")
+app = FastAPI(title="bot-aed — extrator jurídico de páginas web", version="0.1.0")
 
 CLIENTES_LOCAIS = {"127.0.0.1", "::1", "localhost", "testclient"}
 

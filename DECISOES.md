@@ -151,7 +151,7 @@ Formato:
 
 ### D-016 — Experimentos versionados no git, inclusive transcripts com e-mail do usuário
 - Data: 2026-12-10 | Fase: 0 | Autor: Claude Code
-- Status: pendente de confirmação (ver P-5)
+- Status: substituída pela D-041 (os 2 transcripts com e-mail saíram do git)
 - Contexto: os transcripts do Claude Code em `experimentos/` contêm o e-mail institucional do
   usuário (vem do prompt de sistema do Claude Code). Os testes da Fase 1 usam esses arquivos.
 - Decisão: comitar tudo no repositório **local** (não há remoto). Nenhuma chave foi encontrada
@@ -442,6 +442,32 @@ Formato:
   **R$4.799,90**" na página virou "De:R$4.799,90 **R$3.999,90**"), e continua sendo marcado.
   `tests/test_fase3_subagente.py::test_trecho_literal_com_link_markdown_cortado`.
 
+### D-041 — Projeto renomeado para bot-aed e publicado no GitHub
+- Data: 2026-12-10 | Fase: pós-MVP | Autor: Claude Code, a pedido do usuário
+- Status: aceita (pedido do usuário; respostas dele sobre P-5 e visibilidade)
+- Pedido: renomear a pasta, criar o repositório `bot-aed` e fazer os commits sem a linha
+  `Co-Authored-By` do Claude.
+- Feito:
+  - Pasta `/home/gabri/projetos/bot_direito` → `/home/gabri/projetos/bot-aed`. Os caminhos
+    absolutos da `.venv` (shebangs e `activate`) foram corrigidos com `sed`; o nome do projeto
+    mudou nos títulos de `CLAUDE.md`, `SISTEMA.md`, `MEDICAO_DE_CUSTOS.md`, na API e no prefixo
+    da pasta temporária da IA. `experimentos/` não mudou (os caminhos antigos lá são histórico).
+  - Histórico reescrito (o repositório ainda não tinha remoto): as mensagens dos 6 commits de
+    fase perderam a linha `Co-Authored-By`; o conteúdo dos commits não mudou. Os hashes antigos
+    citados no resumo da sessão (32f906e … 16614f9) não valem mais.
+  - P-5, escolha do usuário: os 2 transcripts que contêm o e-mail
+    (`2026-12-09-subagente-claude-code/transcripts/main.jsonl` e
+    `2026-12-09-jina-subagente/runs/claude_code_subagente_transcripts/ac57bd5b-….jsonl`) saíram de
+    todo o histórico e entraram no `.gitignore`. Continuam no disco, idênticos (sha256
+    conferido). Como os testes da Fase 1 liam `main.jsonl`, os registros `assistant` (id, modelo,
+    usage) foram copiados para `tests/fixtures/usages_experimento_subagente.json`, e um teste
+    confere a fixture contra os transcripts quando eles existem.
+  - Repositório público `bot-aed` no GitHub (visibilidade escolhida pelo usuário). Antes do
+    envio: nenhuma chave no histórico (busca por `jina_`, `sk-ant-`, `ghp_`); os "tokens" nos
+    JSON do Jina são CSRF públicos das próprias páginas (Amazon, Mercado Livre).
+- Atenção: o e-mail do autor dos commits (`git config user.email`) aparece publicamente no
+  GitHub; ele não foi alterado.
+
 ---
 
 ## Pendências de confirmação
@@ -452,7 +478,7 @@ Formato:
 | P-2 | Com `X-Max-Tokens`, o Jina cobra só o conteúdo devolvido? | Comparar o painel antes e depois de uma página grande | — |
 | P-3 | A chave do Jina foi colada no chat em 2026-12-10 | Gerar uma chave nova no painel e trocar no `.env` | 2026-12-10: o usuário optou por manter a chave atual (já está no `.env`). Trocar se houver consumo estranho no painel. |
 | P-4 | Preço do Jina (US$ 0,05/milhão) veio de fontes secundárias | Conferir no painel do Jina | — |
-| P-5 | Os transcripts em `experimentos/` (no git) contêm o e-mail do usuário (D-016) | Decidir antes de enviar o repositório a um remoto (GitHub etc.) | — |
+| P-5 | Os transcripts em `experimentos/` (no git) contêm o e-mail do usuário (D-016) | Decidir antes de enviar o repositório a um remoto (GitHub etc.) | 2026-12-10: o usuário escolheu tirar os 2 arquivos do git (D-041). |
 | P-6 | Mínimo de **200** caracteres de texto visível na regra de qualidade (a SISTEMA.md dizia 400) (D-025) | Aprovar ou pedir outro valor (`MIN_CARACTERES_UTEIS` em `app/extracao/qualidade.py`) | — |
 | P-7 | Estimativa de **1,5** caracteres por token na entrada da IA (a SISTEMA.md dizia 2,0) (D-038) | Aprovar ou mudar `LLM_CARACTERES_POR_TOKEN` no `.env` | — |
 | P-8 | Tirar as URLs dos links antes de enviar a página à IA (economiza muito em páginas como a Wikipedia; muda a entrada) | Decidir se vale implementar (está em "Próximas etapas" da SISTEMA.md) | — |

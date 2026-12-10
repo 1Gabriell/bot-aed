@@ -5,3 +5,8 @@ __pycache__/
 .pytest_cache/
 data/
 saidas/
+
+# Transcripts completos com o e-mail do usuário: ficam só no disco (D-041).
+# Os testes usam tests/fixtures/usages_experimento_subagente.json.
+experimentos/2026-12-09-jina-subagente/runs/claude_code_subagente_transcripts/ac57bd5b-c95a-48bd-b445-20207a7d5e40.jsonl
+experimentos/2026-12-09-subagente-claude-code/transcripts/main.jsonl

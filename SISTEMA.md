@@ -1,4 +1,4 @@
-# SISTEMA.md — Extrator jurídico de páginas web (bot_direito)
+# SISTEMA.md — Extrator jurídico de páginas web (bot-aed)
 
 > Especificação de construção para o Claude Code. Leia inteiro antes de começar.
 > Regras permanentes do projeto: `CLAUDE.md`. Medição de custos: `MEDICAO_DE_CUSTOS.md`.
@@ -48,7 +48,7 @@ Versões que instalaram no teste: fastapi 0.166, uvicorn 0.56, httpx 0.29, anthr
 pydantic 2.14, pydantic-settings 2.16, pyyaml 6.0, pytest 9.2, pytest-asyncio 1.5, respx 0.23.
 
 ```bash
-cd /home/gabri/projetos/bot_direito
+cd /home/gabri/projetos/bot-aed
 /usr/bin/python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pytest -q
@@ -57,7 +57,7 @@ cd /home/gabri/projetos/bot_direito
 ## 4. Estrutura do projeto
 
 ```
-bot_direito/
+bot-aed/
 ├── CLAUDE.md  SISTEMA.md  DECISOES.md  MEDICAO_DE_CUSTOS.md
 ├── requirements.txt  .env  .env.example  .gitignore
 ├── config/
