@@ -15,6 +15,7 @@ from app.saida.render import BRASILIA
 COLUNAS_INDICE = [
     "gerado_em", "url", "status", "relevancia_juridica", "tokens_jina", "jina_do_cache", "modelo",
     "tokens_ia_entrada", "tokens_ia_saida", "custo_total_usd", "pasta",
+    "fluxo", "consulta",  # Fase 8 (SISTEMA_DJEN.md 7.2): sempre no fim da linha
 ]
 _lock = threading.Lock()
 
@@ -64,10 +65,29 @@ def gravar_arquivos(
     return sorted(p.name for p in pasta.iterdir())
 
 
+def _arquivar_cabecalho_antigo(arq: Path) -> Path | None:
+    """Se o `indice.csv` tem outro cabeçalho, renomeia para `indice_ate_AAAA-MM-DD.csv` (D-053)."""
+    if not arq.exists() or arq.stat().st_size == 0:
+        return None
+    with arq.open(encoding="utf-8", newline="") as f:
+        cabecalho = next(csv.reader(f), [])
+    if cabecalho == COLUNAS_INDICE:
+        return None
+    hoje = datetime.now(BRASILIA).strftime("%Y-%m-%d")
+    destino = arq.with_name(f"indice_ate_{hoje}.csv")
+    n = 2
+    while destino.exists():
+        destino = arq.with_name(f"indice_ate_{hoje}_{n}.csv")
+        n += 1
+    os.replace(arq, destino)
+    return destino
+
+
 def acrescentar_indice(dir_saidas: Path, linha: dict[str, Any]) -> Path:
     arq = Path(dir_saidas) / "indice.csv"
     with _lock:
         arq.parent.mkdir(parents=True, exist_ok=True)
+        _arquivar_cabecalho_antigo(arq)
         novo = not arq.exists() or arq.stat().st_size == 0
         with arq.open("a", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=COLUNAS_INDICE, extrasaction="ignore")

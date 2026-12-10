@@ -27,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
 
     c = sub.add_parser("custos", help="custos registrados em data/usage.db")
     c.add_argument("--desde", default=None, help="AAAA-MM-DD")
-    c.add_argument("--por", choices=["url", "modelo", "dia", "origem"], default="dia")
+    c.add_argument("--por", choices=["url", "modelo", "dia", "origem", "fluxo"], default="dia")
 
     from app.cli_djen import configurar as configurar_djen
 

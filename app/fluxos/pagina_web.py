@@ -231,7 +231,7 @@ async def analisar_url(
             "tokens_jina": meta["extracao"]["tokens_jina"], "jina_do_cache": meta["extracao"]["do_cache"],
             "modelo": ia.get("modelo") or "", "tokens_ia_entrada": ia.get("tokens_entrada"),
             "tokens_ia_saida": ia.get("tokens_saida"), "custo_total_usd": f"{totais.total_usd:.8f}",
-            "pasta": _relativo(pasta, s.dir_saidas),
+            "pasta": _relativo(pasta, s.dir_saidas), "fluxo": "pagina_web", "consulta": "",
         })
         st.registrar_analise(trace_id=tr.trace_id, url=url_n, status=status, modelo=modelo_nome, pasta=str(pasta))
         return ResultadoAnalise(

@@ -16,6 +16,10 @@ tarefas:
     modelo: haiku
     max_tokens_saida: 4000
     versao_prompt: subagente_juridico_v1
+  djen_processo:
+    modelo: haiku
+    max_tokens_saida: 3000
+    versao_prompt: djen_processo_v1
 
 # Qual backend atende cada provedor. Para 'anthropic', LLM_BACKEND decide:
 # claude_cli (assinatura, desenvolvimento) ou anthropic_api (produção).

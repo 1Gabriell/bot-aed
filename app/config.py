@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     # (precedência: --modelo > LLM_MODELO_<TAREFA> > LLM_MODELO > YAML; D-043, D-048).
     llm_modelo: str | None = None
     llm_modelo_relatorio_pagina: str | None = None
+    llm_modelo_djen_processo: str | None = None
     llm_max_tokens_entrada: int = 95_000
     llm_max_tokens_saida: int = 4_000
     llm_caracteres_por_token: float = 1.5  # D-038 (a SISTEMA.md sugeria 2.0)

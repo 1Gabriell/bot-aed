@@ -17,6 +17,9 @@ from app.fontes.djen.consulta import (
     consulta_processo,
 )
 from app.fontes.processo_cnj import ProcessoInvalido
+from app.ia.modelos import ErroConfigModelos
+from app.saida.render import usd
+from app.usage.pricing import ModeloDesconhecido
 
 EXEMPLOS = """Combinações úteis:
   o que saiu para mim esta semana:      djen oab 99999 BA                (padrão: últimos 7 dias)
@@ -38,7 +41,8 @@ def configurar(sub: argparse._SubParsersAction) -> None:  # type: ignore[type-ar
         if datas:
             p.add_argument("--desde", default=None, help="AAAA-MM-DD")
             p.add_argument("--ate", default=None, help="AAAA-MM-DD")
-        p.add_argument("--modelo", default=None, help="modelo da IA (Fase 8)")
+        p.add_argument("--modelo", default=None, help="haiku | sonnet | opus | id completo (padrão: config/modelos.yaml)")
+        p.add_argument("--backend", choices=["claude_cli", "anthropic_api"], default=None)
         p.add_argument("--sem-ia", action="store_true", help="só busca e organiza, sem interpretação")
         p.add_argument("--sem-cache", action="store_true", help="ignora o cache local do DJEN")
 
@@ -52,18 +56,23 @@ def configurar(sub: argparse._SubParsersAction) -> None:  # type: ignore[type-ar
     o.add_argument("uf")
     o.add_argument("--tribunal", default=None, help="sigla, ex.: TJBA, TRT5")
     o.add_argument("--meio", choices=["D", "E"], default=None)
-    o.add_argument("--max-processos", type=int, default=None, help="Fase 8")
+    o.add_argument("--max-processos", type=int, default=None,
+                   help="máximo de processos analisados pela IA (padrão: DJEN_MAX_PROCESSOS_POR_CONSULTA)")
     comuns(o)
 
     pa = ds.add_parser("parte", help="comunicações com o nome de uma parte (exige tribunal e período)")
     pa.add_argument("nome")
     pa.add_argument("--tribunal", required=True)
     pa.add_argument("--meio", choices=["D", "E"], default=None)
+    pa.add_argument("--max-processos", type=int, default=None)
     comuns(pa)
 
     c = ds.add_parser("consultar", help="consulta livre com parâmetros da API (sem IA)")
     c.add_argument("--filtro", action="append", default=[], metavar="chave=valor")
-    c.add_argument("--com-ia", action="store_true", help="Fase 8")
+    c.add_argument("--com-ia", action="store_true", help="interpreta cada processo com a IA")
+    c.add_argument("--modelo", default=None)
+    c.add_argument("--backend", choices=["claude_cli", "anthropic_api"], default=None)
+    c.add_argument("--max-processos", type=int, default=None)
     c.add_argument("--sem-cache", action="store_true")
 
     t = ds.add_parser("tribunais", help="tribunais no DJEN e data do último envio")
@@ -93,16 +102,22 @@ def _resumo(r: ResultadoFluxoDJEN) -> str:
     d = r.metadados["djen"]
     if r.status == "erro_fonte":
         return f"[erro_fonte] {d.get('erro')}\n  pasta: {r.pasta}"
+    ia = r.metadados.get("ia") or {}
     origem = "cache" if d.get("do_cache") else f"{fmt_int(d.get('requisicoes'))} requisição(ões)"
     linhas = [f"[{r.status}] {r.metadados['consulta']} | {fmt_int(r.metadados['comunicacoes'])} comunicações em "
               f"{fmt_int(r.metadados['processos'])} processo(s) | API informou {fmt_int(d.get('count'))} | DJEN: {origem}"]
+    if ia.get("chamada"):
+        linhas[0] += (f" | IA {ia.get('modelo')}: {fmt_int(ia.get('processos_analisados'))} processo(s), "
+                      f"total {usd(r.custo_total_usd)}")
     for aviso in d.get("avisos") or []:
         linhas.append(f"  aviso: {aviso}")
-    for p in r.processos[:10]:
-        linhas.append(f"  - {p['numero']} {p['tribunal'] or ''}: {p['comunicacoes']} comunicação(ões), "
-                      f"última em {p['ultima_data']} ({p['ultimo_documento']})")
-    if len(r.processos) > 10:
-        linhas.append(f"  ... e mais {len(r.processos) - 10} processo(s) (ver resumo.md)")
+    for p in r.processos[:20]:
+        st = f" [{p['status']}]" if "status" in p else ""
+        custo = f" {usd(p['custo_usd'])}" if p.get("custo_usd") is not None else ""
+        linhas.append(f"  - {p['numero']} {p['tribunal'] or ''}{st}: {p['comunicacoes']} comunicação(ões), "
+                      f"última em {p['ultima_data']} ({p['ultimo_documento']}){custo}")
+    if len(r.processos) > 20:
+        linhas.append(f"  ... e mais {len(r.processos) - 20} processo(s) (ver resumo.md)")
     linhas.append(f"  pasta: {r.pasta}")
     return "\n".join(linhas)
 
@@ -131,10 +146,13 @@ def executar(args: argparse.Namespace) -> int:
     except ErroDJEN as e:
         print(f"Erro ao consultar o DJEN: {e}")
         return 1
-    pediu_ia = (args.djen_comando == "consultar" and args.com_ia) or (
-        args.djen_comando != "consultar" and not args.sem_ia)
-    if pediu_ia:
-        print("Aviso: a interpretação por IA chega na Fase 8; esta consulta roda sem IA.")
-    r = asyncio.run(consultar(consulta, sem_ia=True, sem_cache=args.sem_cache))
+    sem_ia = (not args.com_ia) if args.djen_comando == "consultar" else args.sem_ia
+    try:
+        r = asyncio.run(consultar(consulta, sem_ia=sem_ia, sem_cache=args.sem_cache, modelo=getattr(args, "modelo", None),
+                                  backend=getattr(args, "backend", None),
+                                  max_processos=getattr(args, "max_processos", None)))
+    except (ModeloDesconhecido, ErroConfigModelos) as e:
+        print(f"Modelo de IA inválido: {e}")
+        return 2
     print(_resumo(r))
     return 0 if r.status in ("ok", "vazio") else 1

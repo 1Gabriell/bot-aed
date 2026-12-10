@@ -420,14 +420,16 @@ def test_cli_processo_sem_ia_contra_mock(djen, store, capsys, monkeypatch):
     assert len(externas) == 1 and externas[0]["agent_name"] == "fonte_djen"
 
 
-def test_cli_sem_flag_avisa_que_ia_e_fase_8(djen, capsys, monkeypatch):
+def test_cli_oab_sem_resultado_nao_chama_ia(djen, store, capsys, monkeypatch):
+    # Fase 8 (D-053): sem --sem-ia a IA é o padrão; consulta vazia gera o relatório sem chamar a IA.
     from app.__main__ import main
 
     with respx.mock() as m:
         m.get(url__startswith=djen.djen_base_url).mock(return_value=resp(fixture("comunicacoes_vazio")))
         assert main(["djen", "oab", "99999", "BA"]) == 0
     out = capsys.readouterr().out
-    assert "Fase 8" in out and "[vazio]" in out and "oab:BA:***99" in out
+    assert "[vazio]" in out and "oab:BA:***99" in out
+    assert json.loads(Path(re.search(r"pasta: (.+)", out).group(1), "metadados.json").read_text())["ia"]["chamada"] is False
     pasta = Path(re.search(r"pasta: (.+)", out).group(1))
     assert pasta.name.endswith("_djen_oab_BA99999")
     assert "Nada publicado" in (pasta / "resumo.md").read_text()
@@ -466,7 +468,7 @@ async def test_fluxo_erro_do_djen_gera_pasta_explicada(djen, store):
         m.get(url__startswith=djen.djen_base_url).mock(return_value=resp({"message": "x"}, 429, restante="0"))
         r = await consultar(consulta_processo(NUM), cliente=cli, store=store)
     assert r.status == "erro_fonte" and "limite" in r.metadados["djen"]["erro"]
-    assert "não concluída" in Path(r.pasta, "resumo.md").read_text()
+    assert "não concluída" in Path(r.pasta, "relatorio.md").read_text()  # Fase 8: relatorio.md no tipo processo
     assert not Path(r.pasta, "fonte.json").exists()
 
 

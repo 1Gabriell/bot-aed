@@ -109,6 +109,14 @@ class TotaisTrace:
         return self.llm_usd + self.externo_usd
 
 
+# Fluxo a partir da `feature` do trace (D-053): `analise_url` é o fluxo `pagina_web`; linhas antigas
+# do Jina sem `feature` também.
+FLUXO_LLM = ("CASE WHEN l.feature IS NULL OR l.feature = 'analise_url' THEN 'pagina_web' "
+             "ELSE l.feature END")
+FLUXO_EXT = ("CASE WHEN e.feature = 'analise_url' OR (e.feature IS NULL AND e.provider = 'jina_reader') "
+             "THEN 'pagina_web' ELSE COALESCE(e.feature, '(sem fluxo)') END")
+
+
 class UsageStore:
     def __init__(self, path: Path, environment: str = "dev") -> None:
         self.path = Path(path)
@@ -117,6 +125,14 @@ class UsageStore:
         with self._conn() as c:
             c.execute("PRAGMA journal_mode=WAL")
             c.executescript(SCHEMA)
+            self._migrar(c)
+
+    @staticmethod
+    def _migrar(c: sqlite3.Connection) -> None:
+        """Colunas acrescentadas depois da criação do banco (D-053)."""
+        colunas = {r["name"] for r in c.execute("PRAGMA table_info(external_calls)")}
+        if "feature" not in colunas:
+            c.execute("ALTER TABLE external_calls ADD COLUMN feature TEXT")
 
     @contextmanager
     def _conn(self) -> Iterator[sqlite3.Connection]:
@@ -196,16 +212,17 @@ class UsageStore:
         with self._conn() as c:
             cur = c.execute(
                 """INSERT INTO external_calls (
-                    ts, environment, provider, trace_id, agent_run_id, agent_name, user_id, target,
+                    ts, environment, provider, trace_id, agent_run_id, agent_name, user_id, feature, target,
                     status, http_status, latency_ms, units, content_chars, usage_json,
                     pricing_version, cost_usd)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     ts or agora_utc(), self.environment, provider,
                     ctx.trace_id if ctx else None,
                     ctx.agent_run_id if ctx else None,
                     ctx.agent_name if ctx else None,
                     ctx.user_id if ctx else None,
+                    ctx.feature if ctx else None,
                     target, status, http_status, latency_ms, units, content_chars,
                     json.dumps(usage, ensure_ascii=False) if usage is not None else None,
                     pricing_version, float(cost_usd),
@@ -257,6 +274,16 @@ class UsageStore:
             ).fetchone()
             return TotaisTrace(float(llm[0]), float(ext[0]), int(ext[1]), int(llm[1]))
 
+    def custo_llm_agente(self, agent_run_id: str) -> dict[str, float]:
+        """Soma de `llm_calls` de um subagente (ex.: a análise de um processo), novas tentativas inclusive."""
+        with self._conn() as c:
+            r = c.execute(
+                """SELECT COUNT(*) AS chamadas, COALESCE(SUM(cost_usd),0) AS custo_usd,
+                          COALESCE(SUM(COALESCE(cost_bot_estimated_usd, cost_usd)),0) AS custo_api_sem_cache_usd
+                   FROM llm_calls WHERE agent_run_id=?""", (agent_run_id,)).fetchone()
+        return {"chamadas": int(r["chamadas"]), "custo_usd": float(r["custo_usd"]),
+                "custo_api_sem_cache_usd": float(r["custo_api_sem_cache_usd"])}
+
     def chamadas_llm(self, trace_id: str) -> list[dict[str, Any]]:
         with self._conn() as c:
             return [dict(r) for r in c.execute("SELECT * FROM llm_calls WHERE trace_id=? ORDER BY id", (trace_id,))]
@@ -270,7 +297,7 @@ class UsageStore:
             return [dict(r) for r in rows]
 
     def custos(
-        self, por: Literal["url", "modelo", "dia", "origem"] = "dia", desde: str | None = None
+        self, por: Literal["url", "modelo", "dia", "origem", "fluxo"] = "dia", desde: str | None = None
     ) -> list[dict[str, Any]]:
         """Custos agrupados (MEDICAO_DE_CUSTOS.md, seção 8), somando IA e serviços externos.
 
@@ -282,12 +309,14 @@ class UsageStore:
             "modelo": "l.model",
             "url": "COALESCE(a.url, '(sem url)')",
             "origem": "l.origin",
+            "fluxo": FLUXO_LLM,
         }[por]
         chave_ext = {
             "dia": "substr(e.ts,1,10)",
             "modelo": "'(extração: ' || e.provider || ')'",
             "url": "COALESCE(a.url, e.target, '(sem url)')",
             "origem": "e.provider",
+            "fluxo": FLUXO_EXT,
         }[por]
         # O DJEN não tem URL (o target é um hash da consulta): fica fora do agrupamento por URL (D-050).
         filtro_ext = "AND e.provider != 'djen'" if por == "url" else ""

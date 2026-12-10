@@ -641,6 +641,52 @@ Formato:
   processo <número da amostra> --sem-ia`: 6 comunicações, 1 requisição) = **14 de 15**. Todas
   com HTTP 200 e registradas em `external_calls` (custo 0, `target` com hash).
 
+
+### D-053 — Fase 8: detalhes da tarefa `djen_processo`, do fluxo e da saída
+- Data: 2026-12-10 | Fase: 8 | Autor: Claude Code
+- Status: aceita
+- Decisão:
+  1. Prompt `djen_processo_v1` igual à seção 6.2. Limites (15 comunicações, 6 pontos) aplicados
+     no schema como no relatório de página: o excesso é cortado e anotado em `limitacoes`, sem
+     erro de formato.
+  2. Verificação (6.3), com falhas contadas por tipo: `id`, `trecho`, `data`, `evento`, `prazo`,
+     `cancelada`. Um item que cita uma comunicação cancelada fica como não verificado. A data do
+     evento vinda da IA é aceita em `AAAA-MM-DD`, `DD/MM/AAAA` ou por extenso e conferida no texto
+     em `20/01/2027`, `20.01.2027`, `20 de janeiro de 2027` e `20 janeiro 2027` (dia com ou sem
+     zero). A hora é conferida em `09:30`, `9:30`, `9h30`, `09h30` e `09:30 h`. O prazo é
+     conferido pela quantidade, em número ou por extenso até 30, a até 60 caracteres de
+     "prazo", "dia", "hora" ou "mes". Também se confere o `ultimo_ato` (id e data), como tipo
+     `ultimo_ato`.
+  3. Corte por tamanho: as comunicações (canceladas inclusive) entram da mais recente para a mais
+     antiga até o limite estimado. A mais recente entra sempre, mesmo se passar do limite. Nenhuma
+     comunicação é cortada no meio.
+  4. Processamento sequencial dos processos. `DJEN_CONCORRENCIA_IA` (opcional na seção 7.1) não
+     foi implementado agora.
+  5. `external_calls` ganha a coluna `feature` (migração automática, `ALTER TABLE` se faltar).
+     `custos --por fluxo` agrupa pela `feature`: `analise_url` aparece como `pagina_web`, e as
+     linhas antigas do Jina sem `feature` contam como `pagina_web`.
+  6. Índice: colunas `fluxo` e `consulta` no fim. Se o cabeçalho do `indice.csv` existente for o
+     antigo, ele é renomeado para `indice_ate_AAAA-MM-DD.csv` (data de Brasília) e um novo é
+     começado. Linha por processo analisado (`consulta` = `processo:NNNNNNN-DD...`) e, nas
+     consultas por OAB, parte ou livre, uma linha de resumo da consulta.
+  7. Custo por processo = soma de `llm_calls` com o `agent_run_id` daquele processo (inclui novas
+     tentativas e chamadas com erro). Custo da consulta = totais do `trace_id`.
+  8. Consulta por processo: a pasta tem os arquivos do processo na raiz (seção 7.2). Se vier
+     mais de um processo, o que não deve acontecer, usa-se o formato com `processos/`.
+  9. Com a Fase 8, `djen processo|oab|parte` passam a usar a IA por padrão (`--sem-ia` desliga)
+     e o relatório da consulta por processo se chama `relatorio.md`. Dois testes da Fase 7 que
+     conferiam o comportamento provisório (aviso de "Fase 8" e `resumo.md` no erro) foram
+     atualizados. `--sem-ia` não grava linha no índice.
+- Evidência (teste manual com `claude_cli` real, Haiku, nas fixtures sintéticas; DJEN simulado;
+  `scripts/testar_djen_fixtures.py`):
+  - processo (4 comunicações, 1 cancelada): `ok`, 1 tentativa, 3.116 tokens de entrada + 5.319
+    de saída. Custo informado US$ 0,003283; via API sem cache US$ 0,002971. 0 falhas de
+    conferência. Audiência e prazo de 5 dias conferidos; a cancelada ficou de fora da situação; o
+    prazo de recurso apareceu só como sugestão, com fundamento.
+  - OAB (3 processos, TJBA e TRT5, com edital): 3 `ok`, total US$ 0,005497 (média US$ 0,001832
+    por processo), 0 falhas de conferência.
+  - O `saidas/indice.csv` antigo foi arquivado como `indice_ate_2026-12-10.csv` (item 6).
+
 ---
 
 ## Pendências de confirmação
