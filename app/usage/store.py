@@ -289,6 +289,8 @@ class UsageStore:
             "url": "COALESCE(a.url, e.target, '(sem url)')",
             "origem": "e.provider",
         }[por]
+        # O DJEN não tem URL (o target é um hash da consulta): fica fora do agrupamento por URL (D-050).
+        filtro_ext = "AND e.provider != 'djen'" if por == "url" else ""
         with self._conn() as c:
             llm = c.execute(
                 f"""SELECT {chave_llm} AS chave, l.origin AS origem, COUNT(*) AS chamadas,
@@ -305,7 +307,7 @@ class UsageStore:
                 f"""SELECT {chave_ext} AS chave, e.provider AS origem, COUNT(*) AS chamadas,
                            SUM(e.units) AS unidades, SUM(e.cost_usd) AS custo_usd
                     FROM external_calls e LEFT JOIN analises a ON a.trace_id = e.trace_id
-                    WHERE e.ts >= ? GROUP BY 1, 2 ORDER BY 1, 2""",
+                    WHERE e.ts >= ? {filtro_ext} GROUP BY 1, 2 ORDER BY 1, 2""",
                 (desde,),
             ).fetchall()
         return [{"tipo": "ia", **dict(r)} for r in llm] + [{"tipo": "externo", **dict(r)} for r in ext]

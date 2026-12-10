@@ -21,9 +21,14 @@ _lock = threading.Lock()
 
 def criar_pasta(dir_saidas: Path, url: str, quando: datetime) -> Path:
     """`saidas/AAAA-MM-DD/HHMMSS_<slug>/`, com data e hora de Brasília (D-031). Nunca sobrescreve."""
+    return criar_pasta_nomeada(dir_saidas, slug_url(url), quando)
+
+
+def criar_pasta_nomeada(dir_saidas: Path, sufixo: str, quando: datetime) -> Path:
+    """`saidas/AAAA-MM-DD/HHMMSS_<sufixo>/` (Brasília). Nunca sobrescreve: acrescenta `_2`, `_3`..."""
     local = quando.astimezone(BRASILIA)
     base = Path(dir_saidas) / local.strftime("%Y-%m-%d")
-    nome = f"{local.strftime('%H%M%S')}_{slug_url(url)}"
+    nome = f"{local.strftime('%H%M%S')}_{sufixo}"
     with _lock:
         base.mkdir(parents=True, exist_ok=True)
         pasta = base / nome
@@ -70,3 +75,14 @@ def acrescentar_indice(dir_saidas: Path, linha: dict[str, Any]) -> Path:
                 w.writeheader()
             w.writerow({k: ("" if linha.get(k) is None else linha.get(k)) for k in COLUNAS_INDICE})
     return arq
+
+
+def gravar_texto(pasta: Path, nome: str, texto: str) -> Path:
+    p = Path(pasta) / nome
+    p.parent.mkdir(parents=True, exist_ok=True)
+    _escrever(p, texto)
+    return p
+
+
+def gravar_json(pasta: Path, nome: str, dados: Any) -> Path:
+    return gravar_texto(pasta, nome, json.dumps(dados, ensure_ascii=False, indent=2) + "\n")

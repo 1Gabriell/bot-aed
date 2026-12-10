@@ -46,6 +46,20 @@ class Settings(BaseSettings):
     jina_espera_retry_s: float = 5.0
     cache_jina_ttl_dias: int = 30
 
+    # DJEN (SISTEMA_DJEN.md, seções 5 e 9)
+    djen_base_url: str = "https://comunicaapi.pje.jus.br/api/v1"
+    djen_contato: str | None = None  # vai no User-Agent só se definido no .env (D-050)
+    djen_intervalo_min_s: float = 3.2
+    djen_espera_429_s: float = 60.0
+    djen_espera_erro_s: float = 5.0
+    djen_timeout_s: float = 60.0
+    djen_max_paginas: int = 10
+    djen_max_dias_intervalo: int = 30
+    djen_max_processos_por_consulta: int = 20
+    djen_max_tokens_entrada_processo: int = 60_000
+    djen_cache_ttl_passado_h: float = 24
+    djen_cache_ttl_hoje_min: float = 30
+
     # Pastas e arquivos
     dir_saidas: Path = Path("saidas")
     dir_dados: Path = Path("data")
@@ -68,6 +82,10 @@ class Settings(BaseSettings):
     @property
     def dir_cache_jina(self) -> Path:
         return self.dir_dados / "cache_jina"
+
+    @property
+    def dir_cache_djen(self) -> Path:
+        return self.dir_dados / "cache_djen"
 
 
 @lru_cache

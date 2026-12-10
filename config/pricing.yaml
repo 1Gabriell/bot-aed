@@ -1,6 +1,6 @@
 # Preços em USD por milhão de tokens. Fonte e regras: MEDICAO_DE_CUSTOS.md, seção 4.
 # Ao mudar qualquer valor, troque também a "version" (cada registro de custo guarda a versão).
-version: "2026-12-09"
+version: "2026-12-10"  # + external.djen (custo 0)
 source: "https://docs.claude.com/en/docs/about-claude/pricing"
 models:
   claude-sonnet-5-5:
@@ -41,3 +41,7 @@ external:
     unit: tokens
     usd_per_million: 0.05
     source: "jina.ai/api-dashboard (pacote US$ 50 / 1B tokens) - conferir (DECISOES.md P-4)"
+  djen:
+    unit: requisicao
+    usd_per_million: 0
+    source: "API pública do CNJ, gratuita (SISTEMA_DJEN.md, seção 5.3)"

@@ -66,4 +66,8 @@ def executar(args: argparse.Namespace) -> int:
         if args.comando == "analisar":
             return cmd_analisar(args.url, args.modelo, args.backend, args.sem_cache)
         return cmd_lote(args.arquivo, args.modelo, args.backend, args.sem_cache)
+    if args.comando == "djen":
+        from app.cli_djen import executar as executar_djen
+
+        return executar_djen(args)
     raise SystemExit(f"comando desconhecido: {args.comando}")

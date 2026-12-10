@@ -295,9 +295,13 @@ def _fontes_app():
 
 
 def test_so_jina_py_chama_o_jina():
+    # D-051: o cliente do DJEN (app/fontes/djen/cliente.py) também usa httpx; cada API só no seu
+    # ponto de saída (Jina em jina.py, DJEN em cliente.py: ver test_fase7_djen).
+    clientes_http = {RAIZ / "app" / "extracao" / "jina.py", RAIZ / "app" / "fontes" / "djen" / "cliente.py"}
     for p, t in _fontes_app().items():
         if p.name != "jina.py":
             assert "r.jina.ai" not in t, p
+        if p not in clientes_http:
             assert "import httpx" not in t, p
 
 

@@ -568,6 +568,79 @@ Formato:
   teste e nunca escritos em arquivo versionado. O cruzamento (hash, id, número e nomes das
   amostras contra o diff) será repetido antes de cada commit das Fases 7 a 9.
 
+
+### D-050 — Fase 7: detalhes da fonte DJEN
+- Data: 2026-12-10 | Fase: 7 | Autor: Claude Code
+- Status: aceita
+- Decisão:
+  1. `processo_cnj.tribunal`: além da tabela da seção 5.1, `J=5` com `TR=00` → `TST`, `J=6` com
+     `TR=00` → `TSE`, `J=7` → `STM`, `J=9` (militar estadual) → `TJMMG`, `TJMRS`, `TJMSP`
+     (siglas conferidas em `/comunicacao/tribunal`). Trabalho e federal sem zero à esquerda
+     (`TRT5`, `TRF1`), como no DJEN.
+  2. Limpeza do texto: as tags são tratadas **antes** do `html.unescape` (a seção 5.4 diz o
+     contrário). Motivo: um `&lt;` no texto viraria `<` e poderia ser apagado como tag.
+  3. Ritmo: o intervalo mínimo e a janela de 60 s ficam num objeto único por processo; o lock
+     assíncrono é recriado quando muda o event loop (testes e CLI usam loops diferentes). A
+     janela é estimada pelas horas das requisições dos últimos 60 s (a API não informa o início).
+  4. Pastas: `HHMMSS_djen_processo_<numero formatado>`, `HHMMSS_djen_oab_<UF><numero>`,
+     `HHMMSS_djen_parte_<tribunal>_<hash8>` e `HHMMSS_djen_livre_<hash8>`. O nome da parte não vai no nome
+     da pasta, embora `saidas/` esteja fora do git.
+  5. Na Fase 7 os comandos `djen processo|oab|parte` rodam sempre sem IA. Sem `--sem-ia` eles
+     avisam que a análise por IA chega na Fase 8. Ainda não gravam linha no `indice.csv`: as
+     colunas novas do índice são da Fase 8.
+  6. `custos --por url` passa a ignorar as linhas do DJEN já agora (o `target` é um hash). O
+     agrupamento `--por fluxo` fica para a Fase 8.
+  7. `User-Agent`: `bot-aed/<versão>`, mais `(+<DJEN_CONTATO>)` só se o `.env` tiver
+     `DJEN_CONTATO`. O sistema nunca preenche esse campo sozinho.
+  8. O cliente tem um método de baixo nível (`requisitar`) para o script de reconhecimento
+     testar parâmetros fora da `ConsultaDJEN` (ex.: página além do fim). Mesmo ritmo, mesmo
+     registro e mesmo ponto único de saída.
+
+
+### D-051 — Teste de arquitetura aceita `httpx` também no cliente do DJEN
+- Data: 2026-12-10 | Fase: 7 | Autor: Claude Code
+- Status: aceita
+- Contexto: `test_so_jina_py_chama_o_jina` (Fase 3) proibia `import httpx` fora do `jina.py`. O
+  `SISTEMA_DJEN.md` (5.3) e o `CLAUDE.md` passaram a ter um segundo ponto de saída HTTP:
+  `app/fontes/djen/cliente.py`.
+- Decisão: o teste antigo foi editado (a exigência de "sem edição" valia para a Fase 6) para
+  aceitar exatamente esses dois arquivos. Um teste novo da Fase 7 garante que o endereço do
+  DJEN só aparece em `config.py` (valor padrão) e que só `cliente.py` faz requisições ao DJEN.
+- Alternativas consideradas: importar `httpx` de outro jeito para escapar do teste (descartado:
+  esconderia a regra em vez de atualizá-la).
+
+
+### D-052 — Reconhecimento ao vivo do DJEN (Fase 7): respostas das 7 perguntas
+- Data: 2026-12-10 | Fase: 7 | Autor: Claude Code
+- Status: aceita
+- Contexto: `scripts/reconhecer_djen.py`, com 13 requisições, a partir de 1 comunicação do TJBA de
+  09/12/2026 tirada das amostras. A parte tinha 8 palavras e acento; o advogado não tinha acento.
+  Respostas completas em `data/amostras/djen/2026-12-10/reconhecimento/` (fora do git).
+- Resultados:
+  1. `nomeParte`: o nome exato, só as 2 primeiras palavras e o nome em minúsculas sem acento
+     acham a comunicação (count 1 em todos, no tribunal e no dia). A busca é **parcial** e
+     **ignora maiúsculas e acentos**. Não dá para saber se é prefixo ou "contém".
+  2. `nomeAdvogado`: igual (exato, 2 primeiras palavras e minúsculas acham). O acento não foi
+     testado, porque o nome não tinha.
+  3. Intervalo com `siglaTribunal` + `numeroOab`: 30 dias → 200 (count 39); 90 dias → 200
+     (count 114). A API aceita **pelo menos 90 dias**.
+  4. `numeroProcesso` + intervalo **funciona**: no dia da publicação, count 1; nos 30 dias antes,
+     count 0. Sem datas o processo tem 6 comunicações.
+  5. `texto` + `numeroOab` **funciona** (200, acha a comunicação). Não ficou provado que o
+     `texto` restringe, porque a OAB sozinha no dia também trouxe só 1.
+  6. `pagina` além do fim (página 50 de um processo com count 6): **200 com `items` vazio** e o
+     `count` mantido. O cliente já para na página vazia.
+  7. `x-ratelimit-limit`: **20** em todas as respostas. O ritmo de 3,2 s (≈ 18/min) continua.
+- Decisão (ajustes de padrão):
+  - Os padrões da seção 5 ficam como estão: o intervalo máximo continua em 30 dias
+    (`DJEN_MAX_DIAS_INTERVALO`), por escolha do sistema e não da API. Pode subir até 90 se o
+    usuário quiser.
+  - Como a busca por nome é parcial e ignora acentos, o aviso de homônimos da consulta por parte
+    é obrigatório (já está no `resumo.md`). O mínimo de 2 palavras continua.
+- Consumo: 13 requisições do reconhecimento + 1 do teste de um processo real ao vivo (`djen
+  processo <número da amostra> --sem-ia`: 6 comunicações, 1 requisição) = **14 de 15**. Todas
+  com HTTP 200 e registradas em `external_calls` (custo 0, `target` com hash).
+
 ---
 
 ## Pendências de confirmação

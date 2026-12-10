@@ -29,6 +29,10 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--desde", default=None, help="AAAA-MM-DD")
     c.add_argument("--por", choices=["url", "modelo", "dia", "origem"], default="dia")
 
+    from app.cli_djen import configurar as configurar_djen
+
+    configurar_djen(sub)
+
     args = p.parse_args(argv)
     return executar(args)
 

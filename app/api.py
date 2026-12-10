@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from app import VERSAO
 from app.dependencias import guarda
 from app.extracao.url import UrlInvalida
 from app.ia.modelos import ErroConfigModelos
@@ -17,7 +18,7 @@ from app.pipeline import analisar_url
 from app.usage.pricing import ModeloDesconhecido
 from app.usage.store import store_padrao
 
-app = FastAPI(title="bot-aed — extrator jurídico de páginas web", version="0.1.0")
+app = FastAPI(title="bot-aed — extrator jurídico de páginas web", version=VERSAO)
 
 CLIENTES_LOCAIS = {"127.0.0.1", "::1", "localhost", "testclient"}
 

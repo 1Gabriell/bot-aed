@@ -1,0 +1,140 @@
+"""Comandos `djen` do CLI (SISTEMA_DJEN.md, seção 8)."""
+from __future__ import annotations
+
+import argparse
+import asyncio
+
+from app.cli import fmt_int
+from app.dependencias import cliente_djen
+from app.fluxos.djen import ResultadoFluxoDJEN, consultar
+from app.fontes.djen.cliente import ErroDJEN
+from app.fontes.djen.consulta import (
+    ConsultaDJEN,
+    ConsultaInvalida,
+    consulta_livre,
+    consulta_oab,
+    consulta_parte,
+    consulta_processo,
+)
+from app.fontes.processo_cnj import ProcessoInvalido
+
+EXEMPLOS = """Combinações úteis:
+  o que saiu para mim esta semana:      djen oab 99999 BA                (padrão: últimos 7 dias)
+  o que saiu no processo X:             djen processo 1234567-33.2026.8.05.0001
+  ... desde a última vez:               djen processo <numero> --desde 2026-12-01
+  editais contra a parte Y em novembro: djen parte "NOME COMPLETO" --tribunal TJBA --desde 2026-11-01 --ate 2026-11-30 --meio E
+  OAB só no TRT5:                       djen oab 99999 BA --tribunal TRT5
+  investigar filtros da API:            djen consultar --filtro siglaTribunal=TJBA --filtro texto=penhora ...
+"""
+
+
+def configurar(sub: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
+    d = sub.add_parser("djen", help="comunicações do DJEN (Diário de Justiça Eletrônico Nacional)",
+                       description="Consulta a API pública do DJEN.", epilog=EXEMPLOS,
+                       formatter_class=argparse.RawDescriptionHelpFormatter)
+    ds = d.add_subparsers(dest="djen_comando", required=True)
+
+    def comuns(p: argparse.ArgumentParser, datas: bool = True) -> None:
+        if datas:
+            p.add_argument("--desde", default=None, help="AAAA-MM-DD")
+            p.add_argument("--ate", default=None, help="AAAA-MM-DD")
+        p.add_argument("--modelo", default=None, help="modelo da IA (Fase 8)")
+        p.add_argument("--sem-ia", action="store_true", help="só busca e organiza, sem interpretação")
+        p.add_argument("--sem-cache", action="store_true", help="ignora o cache local do DJEN")
+
+    p = ds.add_parser("processo", help="comunicações de um processo (número CNJ, com ou sem máscara)")
+    p.add_argument("numero")
+    p.add_argument("--meio", choices=["D", "E"], default=None)
+    comuns(p)
+
+    o = ds.add_parser("oab", help="comunicações para uma OAB (padrão: últimos 7 dias)")
+    o.add_argument("numero")
+    o.add_argument("uf")
+    o.add_argument("--tribunal", default=None, help="sigla, ex.: TJBA, TRT5")
+    o.add_argument("--meio", choices=["D", "E"], default=None)
+    o.add_argument("--max-processos", type=int, default=None, help="Fase 8")
+    comuns(o)
+
+    pa = ds.add_parser("parte", help="comunicações com o nome de uma parte (exige tribunal e período)")
+    pa.add_argument("nome")
+    pa.add_argument("--tribunal", required=True)
+    pa.add_argument("--meio", choices=["D", "E"], default=None)
+    comuns(pa)
+
+    c = ds.add_parser("consultar", help="consulta livre com parâmetros da API (sem IA)")
+    c.add_argument("--filtro", action="append", default=[], metavar="chave=valor")
+    c.add_argument("--com-ia", action="store_true", help="Fase 8")
+    c.add_argument("--sem-cache", action="store_true")
+
+    t = ds.add_parser("tribunais", help="tribunais no DJEN e data do último envio")
+    t.add_argument("--uf", default=None, help="só uma UF (ex.: BA); 'NAC' para os nacionais")
+    t.add_argument("--sem-cache", action="store_true")
+
+
+def _consulta(args: argparse.Namespace) -> ConsultaDJEN:
+    cmd = args.djen_comando
+    if cmd == "processo":
+        return consulta_processo(args.numero, desde=args.desde, ate=args.ate, meio=args.meio)
+    if cmd == "oab":
+        return consulta_oab(args.numero, args.uf, desde=args.desde, ate=args.ate, sigla_tribunal=args.tribunal,
+                            meio=args.meio)
+    if cmd == "parte":
+        return consulta_parte(args.nome, args.tribunal, args.desde, args.ate, meio=args.meio)
+    filtros: dict[str, str] = {}
+    for f in args.filtro:
+        chave, sep, valor = f.partition("=")
+        if not sep or not chave.strip():
+            raise ConsultaInvalida(f"filtro deve ser chave=valor: {f!r}")
+        filtros[chave.strip()] = valor.strip()
+    return consulta_livre(filtros)
+
+
+def _resumo(r: ResultadoFluxoDJEN) -> str:
+    d = r.metadados["djen"]
+    if r.status == "erro_fonte":
+        return f"[erro_fonte] {d.get('erro')}\n  pasta: {r.pasta}"
+    origem = "cache" if d.get("do_cache") else f"{fmt_int(d.get('requisicoes'))} requisição(ões)"
+    linhas = [f"[{r.status}] {r.metadados['consulta']} | {fmt_int(r.metadados['comunicacoes'])} comunicações em "
+              f"{fmt_int(r.metadados['processos'])} processo(s) | API informou {fmt_int(d.get('count'))} | DJEN: {origem}"]
+    for aviso in d.get("avisos") or []:
+        linhas.append(f"  aviso: {aviso}")
+    for p in r.processos[:10]:
+        linhas.append(f"  - {p['numero']} {p['tribunal'] or ''}: {p['comunicacoes']} comunicação(ões), "
+                      f"última em {p['ultima_data']} ({p['ultimo_documento']})")
+    if len(r.processos) > 10:
+        linhas.append(f"  ... e mais {len(r.processos) - 10} processo(s) (ver resumo.md)")
+    linhas.append(f"  pasta: {r.pasta}")
+    return "\n".join(linhas)
+
+
+def _tribunais(uf: str | None, sem_cache: bool) -> int:
+    dados, do_cache = asyncio.run(cliente_djen().tribunais(sem_cache=sem_cache))
+    print("Tribunais no DJEN" + (" (do cache)" if do_cache else ""))
+    for grupo in dados:
+        sigla_uf = grupo.get("uf") or "NAC"
+        if uf and sigla_uf.upper() != uf.upper():
+            continue
+        print(f"{sigla_uf} — {grupo.get('nomeEstado')}")
+        for i in grupo.get("instituicoes") or []:
+            print(f"   {i.get('sigla', ''):<8} último envio: {i.get('dataUltimoEnvio') or '-':<12} {i.get('nome', '')}")
+    return 0
+
+
+def executar(args: argparse.Namespace) -> int:
+    try:
+        if args.djen_comando == "tribunais":
+            return _tribunais(args.uf, args.sem_cache)
+        consulta = _consulta(args)
+    except (ConsultaInvalida, ProcessoInvalido) as e:
+        print(f"Consulta recusada: {e}")
+        return 2
+    except ErroDJEN as e:
+        print(f"Erro ao consultar o DJEN: {e}")
+        return 1
+    pediu_ia = (args.djen_comando == "consultar" and args.com_ia) or (
+        args.djen_comando != "consultar" and not args.sem_ia)
+    if pediu_ia:
+        print("Aviso: a interpretação por IA chega na Fase 8; esta consulta roda sem IA.")
+    r = asyncio.run(consultar(consulta, sem_ia=True, sem_cache=args.sem_cache))
+    print(_resumo(r))
+    return 0 if r.status in ("ok", "vazio") else 1

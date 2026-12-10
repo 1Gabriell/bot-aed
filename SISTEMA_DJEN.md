@@ -25,7 +25,7 @@ tribunal), monitoramento agendado, WhatsApp. O Jina **não** é usado aqui: o DJ
 |---|---|---|
 | `numeroProcesso` | texto | aceita com ou sem máscara (testado) |
 | `numeroOab` + `ufOab` | texto | sempre os dois juntos |
-| `nomeAdvogado`, `nomeParte` | texto | forma de comparação desconhecida (exata? parcial? acentos?) — **testar na Fase 7** |
+| `nomeAdvogado`, `nomeParte` | texto | busca **parcial**, sem diferenciar maiúsculas nem acentos (testado na Fase 7, D-052) |
 | `texto` | texto | busca no conteúdo; não está na lista de parâmetros do OpenAPI, só na descrição, mas **funciona** (testado) |
 | `siglaTribunal` | texto | `TJBA`, `TRT5`, `STJ`... (lista em `/comunicacao/tribunal`) |
 | `dataDisponibilizacaoInicio` / `Fim` | `AAAA-MM-DD` | |
@@ -38,7 +38,9 @@ Regras da própria API (OpenAPI):
   `numeroOab`, `numeroProcesso` (ou usar 5 itens por página).
 - Buscas textuais, por OAB, por processo, com 5 itens por página ou com datas de início e fim
   diferentes param em **10.000 resultados**.
-- Limite por IP: cabeçalhos `x-ratelimit-limit` (era **20**) e `x-ratelimit-remaining`. Em 429,
+- Fase 7 (D-052): intervalos de 90 dias são aceitos; `numeroProcesso` combina com datas; `texto`
+  combina com `numeroOab`; página além do fim devolve 200 com `items` vazio.
+- Limite por IP: cabeçalhos `x-ratelimit-limit` (**20**, conferido de novo na Fase 7) e `x-ratelimit-remaining`. Em 429,
   esperar **1 minuto**. Usar vários IPs para contornar é abuso.
 
 Outros endpoints: `GET /comunicacao/{hash}/certidao` (certidão da publicação),
