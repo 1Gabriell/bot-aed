@@ -28,6 +28,7 @@ class ResultadoExtracao(BaseModel):
     pagina: PaginaJina | None = None
     tentativas: list[Tentativa]
     motivo_falha: str | None = None
+    orcamento_esgotado: bool = False  # alguma tentativa foi barrada pela guarda do Jina
 
     @property
     def tokens_cobrados_agora(self) -> int:
@@ -53,7 +54,8 @@ async def extrair_pagina(cliente: ClienteJina, url: str, *, sem_cache: bool = Fa
         p1 = await cliente.ler(url, variante=VARIANTE_PADRAO, usar_cache=not sem_cache)
     except (ErroJina, OrcamentoJinaEsgotado) as e:
         tentativas.append(_erro(VARIANTE_PADRAO, e))
-        return ResultadoExtracao(status="falha", tentativas=tentativas, motivo_falha=str(e))
+        return ResultadoExtracao(status="falha", tentativas=tentativas, motivo_falha=str(e),
+                                 orcamento_esgotado=isinstance(e, OrcamentoJinaEsgotado))
     av1 = avaliar(p1.conteudo, p1.tokens, p1.aviso)
     tentativas.append(_tentativa(p1, av1))
     if av1.ok and not av1.pede_shadow_dom:
@@ -64,10 +66,11 @@ async def extrair_pagina(cliente: ClienteJina, url: str, *, sem_cache: bool = Fa
         p2 = await cliente.ler(url, variante=VARIANTE_SHADOW, usar_cache=not sem_cache)
     except (ErroJina, OrcamentoJinaEsgotado) as e:
         tentativas.append(_erro(VARIANTE_SHADOW, e))
+        esgotado = isinstance(e, OrcamentoJinaEsgotado)
         if av1.ok:
-            return ResultadoExtracao(status="ok", pagina=p1, tentativas=tentativas)
+            return ResultadoExtracao(status="ok", pagina=p1, tentativas=tentativas, orcamento_esgotado=esgotado)
         return ResultadoExtracao(
-            status="falha", tentativas=tentativas,
+            status="falha", pagina=p1, tentativas=tentativas, orcamento_esgotado=esgotado,
             motivo_falha=f"{av1.motivo}; nova tentativa com shadow DOM falhou: {e}",
         )
     av2 = avaliar(p2.conteudo, p2.tokens, None)

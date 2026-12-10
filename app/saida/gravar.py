@@ -1,0 +1,72 @@
+"""Pasta de saída por execução + `indice.csv` (SISTEMA.md, seção 8.1)."""
+from __future__ import annotations
+
+import csv
+import json
+import os
+import threading
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from app.extracao.url import slug_url
+from app.saida.render import BRASILIA
+
+COLUNAS_INDICE = [
+    "gerado_em", "url", "status", "relevancia_juridica", "tokens_jina", "jina_do_cache", "modelo",
+    "tokens_ia_entrada", "tokens_ia_saida", "custo_total_usd", "pasta",
+]
+_lock = threading.Lock()
+
+
+def criar_pasta(dir_saidas: Path, url: str, quando: datetime) -> Path:
+    """`saidas/AAAA-MM-DD/HHMMSS_<slug>/`, com data e hora de Brasília (D-031). Nunca sobrescreve."""
+    local = quando.astimezone(BRASILIA)
+    base = Path(dir_saidas) / local.strftime("%Y-%m-%d")
+    nome = f"{local.strftime('%H%M%S')}_{slug_url(url)}"
+    with _lock:
+        base.mkdir(parents=True, exist_ok=True)
+        pasta = base / nome
+        n = 2
+        while pasta.exists():
+            pasta = base / f"{nome}_{n}"
+            n += 1
+        pasta.mkdir()
+    return pasta
+
+
+def _escrever(p: Path, texto: str) -> None:
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(texto, encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def gravar_arquivos(
+    pasta: Path,
+    *,
+    relatorio_md: str,
+    relatorio_json: dict[str, Any],
+    conteudo_extraido: str,
+    metadados: dict[str, Any],
+    resposta_bruta: str | None = None,
+) -> list[str]:
+    _escrever(pasta / "relatorio.md", relatorio_md)
+    _escrever(pasta / "relatorio.json", json.dumps(relatorio_json, ensure_ascii=False, indent=2) + "\n")
+    _escrever(pasta / "conteudo_extraido.md", conteudo_extraido)
+    _escrever(pasta / "metadados.json", json.dumps(metadados, ensure_ascii=False, indent=2) + "\n")
+    if resposta_bruta is not None:
+        _escrever(pasta / "resposta_bruta_ia.txt", resposta_bruta)
+    return sorted(p.name for p in pasta.iterdir())
+
+
+def acrescentar_indice(dir_saidas: Path, linha: dict[str, Any]) -> Path:
+    arq = Path(dir_saidas) / "indice.csv"
+    with _lock:
+        arq.parent.mkdir(parents=True, exist_ok=True)
+        novo = not arq.exists() or arq.stat().st_size == 0
+        with arq.open("a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=COLUNAS_INDICE, extrasaction="ignore")
+            if novo:
+                w.writeheader()
+            w.writerow({k: ("" if linha.get(k) is None else linha.get(k)) for k in COLUNAS_INDICE})
+    return arq

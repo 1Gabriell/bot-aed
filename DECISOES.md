@@ -322,6 +322,55 @@ Formato:
   caracteres, cortados no último `\n\n` antes do limite (ou `\n`, ou corte seco se não houver
   quebra na segunda metade). Wikipedia "Brasil": 38,5% analisado.
 
+### D-031 — Nome das pastas de saída no horário de Brasília
+- Data: 2026-12-10 | Fase: 4 | Autor: Claude Code
+- Status: aceita
+- Contexto: a convenção é gravar datas em UTC e exibir no horário de Brasília. O nome da pasta
+  é para o advogado navegar: em UTC, uma análise feita às 22h de Brasília cairia na pasta do dia
+  seguinte.
+- Decisão: `saidas/AAAA-MM-DD/HHMMSS_<slug>/` usa data/hora de **Brasília**. Dentro dos
+  arquivos (`metadados.json`, `indice.csv`) as datas continuam em UTC (ISO 8601 com `Z`). Se a
+  pasta já existir (mesma URL no mesmo segundo), ganha o sufixo `_2`, `_3`...
+
+### D-032 — Status extra `erro_ia`
+- Data: 2026-12-10 | Fase: 4 | Autor: Claude Code
+- Status: aceita (acréscimo à SISTEMA.md 8.1)
+- Contexto: a seção 8.1 prevê `ok | parcial | falha_extracao | erro_formato`, mas a chamada à
+  IA pode falhar sem resposta (CLI fora do ar, timeout, sem `ANTHROPIC_API_KEY`).
+- Decisão: status `erro_ia`, com relatório explicando o erro e os 4 arquivos gravados
+  (o conteúdo extraído fica como evidência). O processo não quebra; o lote continua.
+
+### D-033 — Formato do `relatorio.json` e do `conteudo_extraido.md`
+- Data: 2026-12-10 | Fase: 4 | Autor: Claude Code
+- Status: aceita
+- Decisão: `relatorio.json` = `{versao_formato: 1, status, url, url_final, coletado_em, parcial,
+  pct_analisado, relatorio: <JSON validado da IA com trecho_verificado> | null, falha: {...} | null}`.
+  O envelope deixa o arquivo autossuficiente para o futuro conversor de WhatsApp.
+  `conteudo_extraido.md` é o conteúdo **completo e sem alteração** devolvido pelo Jina (mesmo
+  quando a IA analisou só uma parte), e `sha256_conteudo` é o hash desse arquivo.
+- `metadados.json` tem os campos da seção 8.1, mais `custo_jina_usd`, `custo_ia_usd`,
+  `caracteres_conteudo`, `pasta`, `ambiente` e o detalhe das tentativas de extração.
+  `ia.tokens_entrada_estimados` é a estimativa (caracteres/2) só da mensagem do usuário.
+
+### D-034 — API só para clientes locais e nomes dos endpoints
+- Data: 2026-12-10 | Fase: 4 | Autor: Claude Code
+- Status: aceita
+- Decisão: além de subir o uvicorn em `127.0.0.1`, um middleware responde 403 a qualquer
+  cliente que não seja local (defesa extra se alguém usar `--host 0.0.0.0`). Endpoints como na
+  SISTEMA.md 9: `POST /analisar`, `GET /orcamento`, `GET /admin/custos?por=&desde=`,
+  `GET /health` (a MEDICAO_DE_CUSTOS.md fala em `/admin/costs`; vale o nome da SISTEMA.md).
+  URL recusada ou modelo desconhecido: HTTP 422.
+
+### D-035 — Comportamento do `lote`
+- Data: 2026-12-10 | Fase: 4 | Autor: Claude Code
+- Status: aceita
+- Decisão: linhas vazias e começadas com `#` são ignoradas. URL recusada ou erro inesperado em
+  uma URL: registra e segue para a próxima. Se a guarda do Jina recusar uma chamada
+  (orçamento total ou por execução), a URL ganha a pasta de falha explicada e o lote **para**.
+  Lembrete: como a guarda reserva 170 mil por chamada e o máximo por execução é 200 mil, num
+  mesmo processo só cabem extrações novas enquanto o gasto da execução for ≤ 30 mil tokens.
+  URLs servidas do cache não gastam nada e não são afetadas.
+
 ---
 
 ## Pendências de confirmação
