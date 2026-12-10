@@ -147,6 +147,70 @@ Formato:
   cache e grava a semente de consumo. Essas entradas valem para as opções atuais, embora tenham
   sido coletadas sem `X-Max-Tokens` e sem `X-Retain-Images: none`.
 
+### D-016 — Experimentos versionados no git, inclusive transcripts com e-mail do usuário
+- Data: 2026-12-10 | Fase: 0 | Autor: Claude Code
+- Status: pendente de confirmação (ver P-5)
+- Contexto: os transcripts do Claude Code em `experimentos/` contêm o e-mail institucional do
+  usuário (vem do prompt de sistema do Claude Code). Os testes da Fase 1 usam esses arquivos.
+- Decisão: comitar tudo no repositório **local** (não há remoto). Nenhuma chave foi encontrada
+  nos arquivos (busca por `jina_...` e `sk-ant-` antes do commit). Os arquivos não foram alterados.
+- Alternativas consideradas: pôr os transcripts no `.gitignore` (os testes deixariam de funcionar
+  num clone novo); apagar o e-mail (proibido alterar `experimentos/`).
+- Evidência: commit `fase 0`.
+
+### D-017 — Git iniciado com branch `main`, identidade git já configurada na máquina
+- Data: 2026-12-10 | Fase: 0 | Autor: Claude Code
+- Status: aceita
+- Decisão: `git init -b main`; usar a identidade global já configurada. `docs/jina_openapi.json`
+  também é versionado (não tem segredo).
+
+### D-018 — Custos calculados com `Decimal`; apelidos e sufixo de data aceitos
+- Data: 2026-12-10 | Fase: 1 | Autor: Claude Code
+- Status: aceita
+- Decisão: `app/usage/pricing.py` lê `config/pricing.yaml` convertendo os preços para `Decimal`,
+  o que faz o recálculo do experimento dar exatamente `0.00563035`. Modelos aceitam apelido
+  (`haiku`, `sonnet`, `opus`, em `aliases` no YAML) e nome com sufixo de data
+  (`claude-haiku-5-5-2026...`, resolvido pelo prefixo mais longo). Modelo fora da tabela gera
+  `ModeloDesconhecido`. Sem o detalhamento `cache_creation.ephemeral_*`, todo o cache gravado é
+  tratado como de 5 min (TTL padrão da API).
+- Alternativas consideradas: `float` (o recálculo bate só com tolerância).
+- Evidência: `tests/test_fase1_custos.py::test_recalculo_experimento_bate_exatamente`.
+
+### D-019 — Guarda de orçamento conta reservas em andamento
+- Data: 2026-12-10 | Fase: 1 | Autor: Claude Code
+- Status: aceita
+- Contexto: a API pode processar URLs em paralelo; duas chamadas simultâneas poderiam passar
+  pela guarda antes de qualquer uma gravar o consumo.
+- Decisão: `GuardaOrcamentoJina.reservar()` soma 170 mil por chamada em andamento (com lock) à
+  conta das duas regras da seção 5. "Execução" = o processo (uma guarda por processo).
+  O consumo total vem sempre do SQLite, somando todos os ambientes.
+- Evidência: `test_guarda_conta_reservas_em_andamento`, `test_impossivel_ultrapassar_limite_total_em_sequencia`.
+
+### D-020 — Tabela extra `analises` em `data/usage.db`
+- Data: 2026-12-10 | Fase: 1 | Autor: Claude Code
+- Status: aceita (desvio pequeno da MEDICAO_DE_CUSTOS.md, seção 7)
+- Contexto: `python -m app custos --por url` precisa ligar o custo da IA à URL, mas `llm_calls`
+  não tem URL e, quando a página vem do cache, não há linha em `external_calls`.
+- Decisão: tabela `analises (trace_id, ts, environment, url, status, modelo, pasta)`, uma linha
+  por análise. As tabelas `llm_calls` e `external_calls` seguem o schema da seção 7 sem mudanças.
+
+### D-021 — Escopo da medição: sem importador de transcripts nem `usage/client.py`
+- Data: 2026-12-10 | Fase: 1 | Autor: Claude Code
+- Status: aceita
+- Contexto: a MEDICAO_DE_CUSTOS.md, seção 10, lista `import_claude_code.py` e `usage/client.py`;
+  a SISTEMA.md (seções 4 e 10) pede só as seções 4, 5.2, 7 e 8, e o CLAUDE.md define
+  `app/ia/backends.py` como o único lugar que chama a IA.
+- Decisão: o wrapper da IA é `app/ia/backends.py` (faz o papel do `client.py`). O importador de
+  transcripts do Claude Code (`origin=dev_claude_code`) fica em "Próximas etapas".
+- Testes de arquitetura garantem que só `backends.py` usa o SDK `anthropic` e só `jina.py` chama o Jina.
+
+### D-022 — Testes bloqueiam qualquer conexão TCP
+- Data: 2026-12-10 | Fase: 1 | Autor: Claude Code
+- Status: aceita
+- Decisão: `tests/conftest.py` tem uma fixture automática que faz `socket.connect` falhar para
+  IPv4/IPv6. Se algum teste tentar usar a rede (Jina ou IA de verdade), ele quebra na hora.
+  As `Settings` dos testes não leem o `.env` e usam uma chave falsa.
+
 ---
 
 ## Pendências de confirmação
@@ -157,6 +221,7 @@ Formato:
 | P-2 | Com `X-Max-Tokens`, o Jina cobra só o conteúdo devolvido? | Comparar o painel antes e depois de uma página grande | — |
 | P-3 | A chave do Jina foi colada no chat em 2026-12-10 | Gerar uma chave nova no painel e trocar no `.env` | 2026-12-10: o usuário optou por manter a chave atual (já está no `.env`). Trocar se houver consumo estranho no painel. |
 | P-4 | Preço do Jina (US$ 0,05/milhão) veio de fontes secundárias | Conferir no painel do Jina | — |
+| P-5 | Os transcripts em `experimentos/` (no git) contêm o e-mail do usuário (D-016) | Decidir antes de enviar o repositório a um remoto (GitHub etc.) | — |
 
 ---
 
