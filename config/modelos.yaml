@@ -1,0 +1,25 @@
+# Modelos de IA por tarefa (SISTEMA_DJEN.md, seção 4.1). Preço de cada modelo: pricing.yaml.
+#
+# Ordem de precedência para escolher o modelo de uma tarefa:
+#   --modelo (CLI/API) > LLM_MODELO_<TAREFA> > LLM_MODELO > tarefas.<tarefa>.modelo (abaixo)
+# --modelo aceita um apelido (haiku) ou o identificador completo (claude-haiku-5-5).
+
+# Apelido -> provedor e identificador do modelo
+modelos:
+  haiku:  {provedor: anthropic, modelo: claude-haiku-5-5}
+  sonnet: {provedor: anthropic, modelo: claude-sonnet-5-5}
+  opus:   {provedor: anthropic, modelo: claude-opus-5-5}
+
+# Modelo e limites por tarefa de IA
+tarefas:
+  relatorio_pagina:
+    modelo: haiku
+    max_tokens_saida: 4000
+    versao_prompt: subagente_juridico_v1
+
+# Qual backend atende cada provedor. Para 'anthropic', LLM_BACKEND decide:
+# claude_cli (assinatura, desenvolvimento) ou anthropic_api (produção).
+# Provedor novo: classe em app/ia/backends.py (registrada em BACKENDS), preços em pricing.yaml
+# e uma entrada aqui.
+provedores:
+  anthropic: {backends: [claude_cli, anthropic_api]}

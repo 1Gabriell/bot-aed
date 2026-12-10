@@ -60,8 +60,21 @@ def _d(v: Any) -> Decimal:
     return Decimal(str(v))
 
 
-def carregar_tabela(path: Path) -> TabelaPrecos:
+def _apelidos_de_modelos_yaml(arquivo: Path) -> dict[str, str]:
+    """Apelidos (`haiku` -> `claude-haiku-5-5`) lidos do `modelos.yaml` (D-048)."""
+    if not arquivo.is_file():
+        return {}
+    bruto = yaml.safe_load(arquivo.read_text(encoding="utf-8")) or {}
+    return {apelido: str(m["modelo"]) for apelido, m in (bruto.get("modelos") or {}).items()}
+
+
+def carregar_tabela(path: Path, arquivo_modelos: Path | None = None) -> TabelaPrecos:
+    """Lê o `pricing.yaml`. Os apelidos vêm do próprio arquivo (formato antigo) ou do
+    `modelos.yaml` (por padrão, o da mesma pasta)."""
     bruto = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    aliases = dict(bruto.get("aliases") or {})
+    if not aliases:
+        aliases = _apelidos_de_modelos_yaml(Path(arquivo_modelos or Path(path).parent / "modelos.yaml"))
     modelos = {
         nome: tuple(
             Faixa(
@@ -79,7 +92,7 @@ def carregar_tabela(path: Path) -> TabelaPrecos:
     return TabelaPrecos(
         version=str(bruto["version"]),
         modelos=modelos,
-        aliases=dict(bruto.get("aliases") or {}),
+        aliases=aliases,
         multiplicador_geo_us=_d((bruto.get("multipliers") or {}).get("inference_geo_us", 1)),
         externos={k: _d(v["usd_per_million"]) for k, v in (bruto.get("external") or {}).items()},
     )
@@ -89,7 +102,8 @@ def carregar_tabela(path: Path) -> TabelaPrecos:
 def tabela_padrao() -> TabelaPrecos:
     from app import config
 
-    return carregar_tabela(config.get_settings().arquivo_precos)
+    s = config.get_settings()
+    return carregar_tabela(s.arquivo_precos, s.arquivo_modelos)
 
 
 @dataclass(frozen=True)

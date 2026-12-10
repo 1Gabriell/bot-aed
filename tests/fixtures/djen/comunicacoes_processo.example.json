@@ -1,0 +1,214 @@
+{
+  "status": "success",
+  "message": "Sucesso",
+  "count": 4,
+  "items": [
+    {
+      "id": 910001,
+      "data_disponibilizacao": "2026-12-01",
+      "siglaTribunal": "TJBA",
+      "tipoComunicacao": "Intimação",
+      "nomeOrgao": "1ª VARA DO SISTEMA DOS JUIZADOS EXEMPLO",
+      "idOrgao": 10001,
+      "texto": "Fica(m) a(s) Parte(s), por seu(s) Advogado(s), intimada(s) do evento processual ocorrido em (28/11/2026 10:15:00): Audiência de Conciliação Designada (Telepresencial) (Designada para 20 de Janeiro de 2027 &agrave;s 09:30 h)",
+      "numero_processo": "12345673320268050001",
+      "meio": "D",
+      "link": "https://pje.tjba.jus.br/consulta/exemplo?codigoHash=EXEMPLO910001",
+      "tipoDocumento": "Intimação - Diário",
+      "nomeClasse": "PROCEDIMENTO DO JUIZADO ESPECIAL CÍVEL",
+      "codigoClasse": "436",
+      "numeroComunicacao": 1,
+      "ativo": true,
+      "hash": "ExemploHash910001",
+      "status": "P",
+      "motivo_cancelamento": null,
+      "data_cancelamento": null,
+      "datadisponibilizacao": "01/12/2026",
+      "meiocompleto": "Diário de Justiça Eletrônico Nacional",
+      "numeroprocessocommascara": "1234567-33.2026.8.05.0001",
+      "destinatarios": [
+        {
+          "comunicacao_id": 910001,
+          "nome": "MARIA EXEMPLO DE SOUZA",
+          "polo": "A"
+        },
+        {
+          "comunicacao_id": 910001,
+          "nome": "LOJA FICTICIA COMERCIO LTDA",
+          "polo": "P"
+        }
+      ],
+      "destinatarioadvogados": [
+        {
+          "id": 700001,
+          "comunicacao_id": 910001,
+          "advogado_id": 900001,
+          "created_at": "2026-12-01T01:00:01",
+          "updated_at": "2026-12-01T01:00:01",
+          "advogado": {
+            "id": 900001,
+            "nome": "ADVOGADA FICTICIA DA SILVA",
+            "numero_oab": "99999",
+            "uf_oab": "BA"
+          }
+        }
+      ]
+    },
+    {
+      "id": 910002,
+      "data_disponibilizacao": "2026-12-03",
+      "siglaTribunal": "TJBA",
+      "tipoComunicacao": "Intimação",
+      "nomeOrgao": "1ª VARA DO SISTEMA DOS JUIZADOS EXEMPLO",
+      "idOrgao": 10002,
+      "texto": "Intimação da parte autora para, no prazo de 5 (cinco) dias, juntar aos autos comprovante de residência atualizado, sob pena de extinção.",
+      "numero_processo": "12345673320268050001",
+      "meio": "D",
+      "link": "https://pje.tjba.jus.br/consulta/exemplo?codigoHash=EXEMPLO910002",
+      "tipoDocumento": "Intimação - Diário",
+      "nomeClasse": "PROCEDIMENTO DO JUIZADO ESPECIAL CÍVEL",
+      "codigoClasse": "436",
+      "numeroComunicacao": 1,
+      "ativo": true,
+      "hash": "ExemploHash910002",
+      "status": "P",
+      "motivo_cancelamento": null,
+      "data_cancelamento": null,
+      "datadisponibilizacao": "03/12/2026",
+      "meiocompleto": "Diário de Justiça Eletrônico Nacional",
+      "numeroprocessocommascara": "1234567-33.2026.8.05.0001",
+      "destinatarios": [
+        {
+          "comunicacao_id": 910002,
+          "nome": "MARIA EXEMPLO DE SOUZA",
+          "polo": "A"
+        }
+      ],
+      "destinatarioadvogados": [
+        {
+          "id": 700002,
+          "comunicacao_id": 910002,
+          "advogado_id": 900001,
+          "created_at": "2026-12-03T01:00:01",
+          "updated_at": "2026-12-03T01:00:01",
+          "advogado": {
+            "id": 900001,
+            "nome": "ADVOGADA FICTICIA DA SILVA",
+            "numero_oab": "99999",
+            "uf_oab": "BA"
+          }
+        }
+      ]
+    },
+    {
+      "id": 910003,
+      "data_disponibilizacao": "2026-12-05",
+      "siglaTribunal": "TJBA",
+      "tipoComunicacao": "Intimação",
+      "nomeOrgao": "1ª VARA DO SISTEMA DOS JUIZADOS EXEMPLO",
+      "idOrgao": 10003,
+      "texto": "Intimação expedida por engano. Desconsiderar.",
+      "numero_processo": "12345673320268050001",
+      "meio": "D",
+      "link": "https://pje.tjba.jus.br/consulta/exemplo?codigoHash=EXEMPLO910003",
+      "tipoDocumento": "Intimação - Diário",
+      "nomeClasse": "PROCEDIMENTO DO JUIZADO ESPECIAL CÍVEL",
+      "codigoClasse": "436",
+      "numeroComunicacao": 1,
+      "ativo": false,
+      "hash": "ExemploHash910003",
+      "status": "C",
+      "motivo_cancelamento": "Expedida em duplicidade",
+      "data_cancelamento": "2026-12-09T10:00:00",
+      "datadisponibilizacao": "05/12/2026",
+      "meiocompleto": "Diário de Justiça Eletrônico Nacional",
+      "numeroprocessocommascara": "1234567-33.2026.8.05.0001",
+      "destinatarios": [
+        {
+          "comunicacao_id": 910003,
+          "nome": "MARIA EXEMPLO DE SOUZA",
+          "polo": "A"
+        }
+      ],
+      "destinatarioadvogados": [
+        {
+          "id": 700003,
+          "comunicacao_id": 910003,
+          "advogado_id": 900001,
+          "created_at": "2026-12-05T01:00:01",
+          "updated_at": "2026-12-05T01:00:01",
+          "advogado": {
+            "id": 900001,
+            "nome": "ADVOGADA FICTICIA DA SILVA",
+            "numero_oab": "99999",
+            "uf_oab": "BA"
+          }
+        }
+      ]
+    },
+    {
+      "id": 910004,
+      "data_disponibilizacao": "2026-12-09",
+      "siglaTribunal": "TJBA",
+      "tipoComunicacao": "Intimação",
+      "nomeOrgao": "1ª VARA DO SISTEMA DOS JUIZADOS EXEMPLO",
+      "idOrgao": 10004,
+      "texto": "<b>SENTENÇA</b><br>Vistos etc. Trata-se de ação de indenização por danos morais ajuizada por MARIA EXEMPLO DE SOUZA em face de LOJA FICTICIA COMERCIO LTDA, alegando cobrança indevida após o cancelamento da compra. A ré, citada, apresentou contestação. É o relatório. Decido. Aplica-se o Código de Defesa do Consumidor (arts. 6º, VIII, e 14). Comprovada a cobrança após o cancelamento, configura-se falha na prestação do serviço. Ante o exposto, <u>JULGO PARCIALMENTE PROCEDENTES</u> os pedidos para condenar a ré ao pagamento de R$ 3.000,00 (três mil reais) a título de danos morais, com correção monetária desde esta data e juros de mora desde a citação, e à restituição em dobro do valor cobrado (art. 42, parágrafo único, do CDC). Sem custas e honorários nesta instância (art. 55 da Lei 9.099/95). Intimem-se. Salvador, 08 de dezembro de 2026. Juiz de Direito EXEMPLO.",
+      "numero_processo": "12345673320268050001",
+      "meio": "D",
+      "link": "https://pje.tjba.jus.br/consulta/exemplo?codigoHash=EXEMPLO910004",
+      "tipoDocumento": "Sentença",
+      "nomeClasse": "PROCEDIMENTO DO JUIZADO ESPECIAL CÍVEL",
+      "codigoClasse": "436",
+      "numeroComunicacao": 1,
+      "ativo": true,
+      "hash": "ExemploHash910004",
+      "status": "P",
+      "motivo_cancelamento": null,
+      "data_cancelamento": null,
+      "datadisponibilizacao": "09/12/2026",
+      "meiocompleto": "Diário de Justiça Eletrônico Nacional",
+      "numeroprocessocommascara": "1234567-33.2026.8.05.0001",
+      "destinatarios": [
+        {
+          "comunicacao_id": 910004,
+          "nome": "MARIA EXEMPLO DE SOUZA",
+          "polo": "A"
+        },
+        {
+          "comunicacao_id": 910004,
+          "nome": "LOJA FICTICIA COMERCIO LTDA",
+          "polo": "P"
+        }
+      ],
+      "destinatarioadvogados": [
+        {
+          "id": 700004,
+          "comunicacao_id": 910004,
+          "advogado_id": 900001,
+          "created_at": "2026-12-09T01:00:01",
+          "updated_at": "2026-12-09T01:00:01",
+          "advogado": {
+            "id": 900001,
+            "nome": "ADVOGADA FICTICIA DA SILVA",
+            "numero_oab": "99999",
+            "uf_oab": "BA"
+          }
+        },
+        {
+          "id": 700005,
+          "comunicacao_id": 910004,
+          "advogado_id": 900002,
+          "created_at": "2026-12-09T01:00:01",
+          "updated_at": "2026-12-09T01:00:01",
+          "advogado": {
+            "id": 900002,
+            "nome": "ADVOGADO EXEMPLO SANTOS",
+            "numero_oab": "88888",
+            "uf_oab": "BA"
+          }
+        }
+      ]
+    }
+  ]
+}

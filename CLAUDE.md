@@ -1,12 +1,14 @@
 # CLAUDE.md — bot-aed
 
 Sistema que recebe um link, extrai a página com o **Jina Reader** e gera com IA um **relatório
-para advogado** com as informações úteis para casos. Python 3.14 + FastAPI.
+para advogado** com as informações úteis para casos. Fases 6 a 9: consulta as comunicações do
+**DJEN** (por processo, OAB ou parte) e gera um relatório de situação processual. Python 3.14 + FastAPI.
 
 ## Antes de qualquer coisa
 
 1. Leia **`SISTEMA.md`**: é a especificação completa, com as fases de construção, os testes e os
-   critérios de pronto. Trabalhe fase por fase, na ordem.
+   critérios de pronto. Trabalhe fase por fase, na ordem. As Fases 0 a 5 estão concluídas; as
+   **Fases 6 a 9 estão em `SISTEMA_DJEN.md`**.
 2. Leia **`DECISOES.md`**: decisões já tomadas e o log de consumo do Jina. Não reabra uma decisão
    sem registrar o motivo.
 3. `MEDICAO_DE_CUSTOS.md` é a referência de como medir tokens e custos. `experimentos/` guarda
@@ -19,9 +21,17 @@ para advogado** com as informações úteis para casos. Python 3.14 + FastAPI.
   Nunca extraia de novo os 13 sites de teste. Chamadas reais só na Fase 5, até 100 mil tokens no
   total. Para precisar de mais, **pare e pergunte ao usuário**.
 - **Limite por página: 170.000 tokens Jina** (`X-Max-Tokens`), decisão do usuário.
-- Toda chamada ao Jina passa por `app/extracao/jina.py`, e toda chamada à IA por
-  `app/ia/backends.py`. As duas registram tokens e custo em `data/usage.db`. Nenhum outro módulo
-  chama essas APIs diretamente.
+- Toda chamada ao Jina passa por `app/extracao/jina.py`, toda chamada ao DJEN por
+  `app/fontes/djen/cliente.py`, e toda chamada à IA por `app/ia/backends.py`. Todas registram
+  uso e custo em `data/usage.db`. Nenhum outro módulo chama essas APIs diretamente.
+- **Modelo de IA nunca fixo no código**: escolha por tarefa em `config/modelos.yaml`
+  (SISTEMA_DJEN.md, seção 4).
+- **Dados pessoais (o repositório é público):** respostas reais do DJEN/DataJud só em `data/` e
+  `saidas/`. Testes usam as fixtures sintéticas de `tests/fixtures/djen/`. Nada de nomes de
+  partes, advogados, OABs ou números de processo reais em código, testes, `experimentos/`,
+  `DECISOES.md` ou mensagens de commit. Confira `git diff --cached` antes de cada commit.
+- **DJEN:** respeite o ritmo (máx. ~18 requisições/minuto, espera de 60 s em 429). Na Fase 7, no
+  máximo 15 requisições ao vivo; na Fase 9, no máximo 60.
 - **Segredos:** chaves só no `.env` (que está no `.gitignore`). Nunca imprima, logue, comite ou
   copie o valor de `JINA_API_KEY` ou `ANTHROPIC_API_KEY`. Para checar se existe:
   `grep -c '^JINA_API_KEY=jina_' .env`.
@@ -29,8 +39,12 @@ para advogado** com as informações úteis para casos. Python 3.14 + FastAPI.
   biblioteca escolhida, mudança de prompt, tratamento de um caso difícil, desvio do `SISTEMA.md`,
   limite ajustado etc. Cada chamada real ao Jina vai também para o log de consumo desse arquivo.
 - Não avance de fase com teste falhando. Commit ao fim de cada fase: `fase N: <resumo>`.
-- Não implemente o que está fora do escopo (WhatsApp, login, map-reduce). Anote em "Próximas
-  etapas" do `SISTEMA.md`, se surgir algo.
+- **Commits e PRs sem marca d'água:** não adicione `Co-Authored-By`, "Generated with Claude
+  Code", emoji 🤖, link de sessão nem qualquer menção a IA na mensagem de commit ou na descrição
+  de PR. A mensagem é só `fase N: <resumo>` (e corpo opcional sobre o que mudou). Reforçado por
+  `.claude/settings.json` (`attribution` vazio).
+- Não implemente o que está fora do escopo (WhatsApp, login, map-reduce, DataJud, cálculo de
+  data-limite de prazo). Anote em "Próximas etapas" do `SISTEMA.md`/`SISTEMA_DJEN.md`, se surgir algo.
 
 ## Comandos
 
@@ -43,6 +57,8 @@ para advogado** com as informações úteis para casos. Python 3.14 + FastAPI.
 .venv/bin/python -m app analisar <url> [--modelo haiku|sonnet] [--sem-cache]
 .venv/bin/python -m app lote <arquivo.txt>
 .venv/bin/python -m app custos --por dia
+.venv/bin/python -m app djen processo <numero> [--sem-ia]          # Fases 7-8 (SISTEMA_DJEN.md, seção 8)
+.venv/bin/python -m app djen oab <numero> <uf> [--desde AAAA-MM-DD]
 .venv/bin/uvicorn app.api:app --host 127.0.0.1 --port 8000
 ```
 

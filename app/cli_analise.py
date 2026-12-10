@@ -8,6 +8,8 @@ from app import config
 from app.cli import fmt_int, fmt_usd
 from app.dependencias import guarda
 from app.extracao.url import UrlInvalida
+from app.ia.modelos import ErroConfigModelos
+from app.usage.pricing import ModeloDesconhecido
 from app.pipeline import ResultadoAnalise, analisar_url
 
 
@@ -40,6 +42,9 @@ def cmd_analisar(url: str, modelo: str | None, backend: str | None, sem_cache: b
     except UrlInvalida as e:
         print(f"URL recusada: {e}")
         return 2
+    except (ModeloDesconhecido, ErroConfigModelos) as e:
+        print(f"Modelo de IA inválido: {e}")
+        return 2
     print(_resumo(r))
     print(_orcamento_final())
     return 0 if r.status in ("ok", "parcial") else 1
@@ -64,6 +69,10 @@ async def _lote(urls: list[str], modelo: str | None, backend: str | None, sem_ca
             print(f"  URL recusada: {e}")
             falhas += 1
             continue
+        except (ModeloDesconhecido, ErroConfigModelos) as e:
+            print(f"Modelo de IA inválido: {e}. Lote interrompido.")
+            falhas += len(urls) - i + 1
+            break
         except Exception as e:  # noqa: BLE001 - uma URL com problema não derruba o lote
             print(f"  ERRO inesperado: {type(e).__name__}: {e}")
             falhas += 1

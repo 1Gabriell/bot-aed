@@ -33,11 +33,7 @@ models:
         cache_write_5m: 5.00
         cache_write_1h: 8.00
         cache_read: 0.20
-# Apelidos aceitos no CLI (--modelo haiku|sonnet|opus)
-aliases:
-  haiku: claude-haiku-5-5
-  sonnet: claude-sonnet-5-5
-  opus: claude-opus-5-5
+# Os apelidos (haiku, sonnet, opus) ficam em config/modelos.yaml (D-048).
 multipliers:
   inference_geo_us: 1.1
 external:

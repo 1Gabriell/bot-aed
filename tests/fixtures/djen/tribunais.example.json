@@ -1,0 +1,111 @@
+[
+  {
+    "uf": "",
+    "nomeEstado": "Nacional",
+    "instituicoes": [
+      {
+        "sigla": "CJF",
+        "nome": "Conselho da Justiça Federal",
+        "dataUltimoEnvio": "10/12/2026",
+        "active": true
+      },
+      {
+        "sigla": "CNJ",
+        "nome": "Conselho Nacional de Justiça",
+        "dataUltimoEnvio": "08/07/2020"
+      },
+      {
+        "sigla": "PJeCor",
+        "nome": "Corregedorias",
+        "dataUltimoEnvio": "10/12/2026"
+      },
+      {
+        "sigla": "SEEU",
+        "nome": "Sistema Eletrônico de Execução Unificado",
+        "dataUltimoEnvio": "10/12/2026"
+      },
+      {
+        "sigla": "STJ",
+        "nome": "Superior Tribunal de Justiça",
+        "dataUltimoEnvio": "10/12/2026"
+      },
+      {
+        "sigla": "STM",
+        "nome": "Superior Tribunal Militar",
+        "dataUltimoEnvio": "10/12/2026"
+      },
+      {
+        "sigla": "TSE",
+        "nome": "Tribunal Superior Eleitoral",
+        "dataUltimoEnvio": "09/11/2026"
+      },
+      {
+        "sigla": "TST",
+        "nome": "Tribunal Superior do Trabalho",
+        "dataUltimoEnvio": "10/12/2026"
+      }
+    ]
+  },
+  {
+    "uf": "BA",
+    "nomeEstado": "Bahia",
+    "instituicoes": [
+      {
+        "sigla": "TJBA",
+        "nome": "Tribunal de Justiça do Estado da Bahia",
+        "dataUltimoEnvio": "10/12/2026"
+      },
+      {
+        "sigla": "TRE-BA",
+        "nome": "Tribunal Regional Eleitoral da Bahia",
+        "dataUltimoEnvio": "04/12/2026"
+      },
+      {
+        "sigla": "TRF1",
+        "nome": "Tribunal Regional Federal da 1ª Região",
+        "dataUltimoEnvio": "10/12/2026"
+      },
+      {
+        "sigla": "TRT5",
+        "nome": "Tribunal Regional do Trabalho da 5ª Região",
+        "dataUltimoEnvio": "10/12/2026"
+      }
+    ]
+  },
+  {
+    "uf": "SP",
+    "nomeEstado": "São Paulo",
+    "instituicoes": [
+      {
+        "sigla": "TJMSP",
+        "nome": "Tribunal de Justiça Militar do Estado de São Paulo",
+        "dataUltimoEnvio": "10/12/2026"
+      },
+      {
+        "sigla": "TJSP",
+        "nome": "Tribunal de Justiça do Estado de São Paulo",
+        "dataUltimoEnvio": "10/12/2026"
+      },
+      {
+        "sigla": "TRE-SP",
+        "nome": "Tribunal Regional Eleitoral de São Paulo",
+        "dataUltimoEnvio": "09/12/2026"
+      },
+      {
+        "sigla": "TRF3",
+        "nome": "Tribunal Regional Federal da 3ª Região",
+        "dataUltimoEnvio": "10/12/2026"
+      },
+      {
+        "sigla": "TRT15",
+        "nome": "Tribunal Regional do Trabalho da 15ª Região",
+        "dataUltimoEnvio": "10/12/2026"
+      },
+      {
+        "sigla": "TRT2",
+        "nome": "Tribunal Regional do Trabalho da 2ª Região",
+        "dataUltimoEnvio": "10/12/2026"
+      }
+    ]
+  }
+]

@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from app.dependencias import guarda
 from app.extracao.url import UrlInvalida
+from app.ia.modelos import ErroConfigModelos
 from app.pipeline import analisar_url
 from app.usage.pricing import ModeloDesconhecido
 from app.usage.store import store_padrao
@@ -48,7 +49,7 @@ async def analisar(p: PedidoAnalise) -> dict[str, Any]:
         r = await analisar_url(p.url, modelo=p.modelo, backend=p.backend, sem_cache=p.sem_cache)
     except UrlInvalida as e:
         raise HTTPException(status_code=422, detail=f"URL recusada: {e}") from None
-    except ModeloDesconhecido as e:
+    except (ModeloDesconhecido, ErroConfigModelos) as e:
         raise HTTPException(status_code=422, detail=str(e)) from None
     m = r.metadados
     return {

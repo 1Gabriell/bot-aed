@@ -3,6 +3,10 @@
 > Especificação de construção para o Claude Code. Leia inteiro antes de começar.
 > Regras permanentes do projeto: `CLAUDE.md`. Medição de custos: `MEDICAO_DE_CUSTOS.md`.
 > Toda decisão tomada durante a construção vai para `DECISOES.md` (formato no próprio arquivo).
+>
+> **Fases 0 a 5: concluídas. Próximas: Fases 6 a 9 (DJEN, motor de IA genérico, modelos
+> trocáveis) em `SISTEMA_DJEN.md`.** Leia também a seção 10 de lá (dados pessoais: o repositório
+> é público).
 
 ## 1. Objetivo
 

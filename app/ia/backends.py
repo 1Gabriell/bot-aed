@@ -1,12 +1,17 @@
 """Único lugar do sistema que chama a IA (SISTEMA.md, seção 7.1).
 
-Dois backends com a mesma interface: `gerar(system, user, modelo) -> RespostaIA`.
-Os dois gravam cada chamada em `llm_calls` (tokens, custo, contexto do agente atual).
+Contrato único (SISTEMA_DJEN.md, seção 4.2): `gerar(system, user, modelo, max_tokens=None) ->
+RespostaIA`, com `usage` sempre no formato normalizado da Messages API. Todo backend grava cada
+chamada em `llm_calls` (tokens, custo, contexto do agente atual).
 
 - `ClaudeCliBackend` (`claude_cli`): `claude -p` pela assinatura, sem ferramentas e com `cwd`
   num diretório temporário fora do projeto. `origin='bot_sdk'`; grava o `total_cost_usd`
   informado e o custo estimado via API sem cache.
 - `AnthropicApiBackend` (`anthropic_api`): SDK `anthropic`. `origin='bot_api'`.
+
+Para adicionar um provedor (não implementado agora): uma classe com `nome`, `provedor` e `gerar`
+que converta o `usage` dele para o formato normalizado; registrá-la em `BACKENDS`; preços em
+`config/pricing.yaml`; apelido e `provedores.<nome>.backends` em `config/modelos.yaml`.
 """
 from __future__ import annotations
 
@@ -60,9 +65,10 @@ class RespostaIA(BaseModel):
 
 
 class BackendIA(Protocol):
-    nome: str
+    nome: str  # 'claude_cli' | 'anthropic_api' | futuro: 'openai_api' ...
+    provedor: str  # 'anthropic' | ...
 
-    async def gerar(self, system: str, user: str, modelo: str) -> RespostaIA: ...
+    async def gerar(self, system: str, user: str, modelo: str, max_tokens: int | None = None) -> RespostaIA: ...
 
 
 def _limpo(v: Any) -> Any:
@@ -72,6 +78,7 @@ def _limpo(v: Any) -> Any:
 
 class ClaudeCliBackend:
     nome = "claude_cli"
+    provedor = "anthropic"
 
     def __init__(self, settings: Settings, store: UsageStore, tabela: TabelaPrecos) -> None:
         self.settings = settings
@@ -100,7 +107,8 @@ class ClaudeCliBackend:
             return user, "Responda conforme as instruções."
         return corpo + "\n", ultima.strip()
 
-    async def gerar(self, system: str, user: str, modelo: str) -> RespostaIA:
+    async def gerar(self, system: str, user: str, modelo: str, max_tokens: int | None = None) -> RespostaIA:
+        # `max_tokens` é ignorado: o `claude -p` não tem essa opção; o limite fica no prompt (D-048).
         modelo = self.tabela.resolver_modelo(modelo)
         stdin, instrucao = self.separar_instrucao(user)
         cmd = [
@@ -178,6 +186,7 @@ class ClaudeCliBackend:
 
 class AnthropicApiBackend:
     nome = "anthropic_api"
+    provedor = "anthropic"
 
     def __init__(self, settings: Settings, store: UsageStore, tabela: TabelaPrecos, client: Any = None) -> None:
         self.settings = settings
@@ -194,13 +203,13 @@ class AnthropicApiBackend:
             self._client = anthropic.AsyncAnthropic(api_key=self.settings.anthropic_api_key.get_secret_value())
         return self._client
 
-    async def gerar(self, system: str, user: str, modelo: str) -> RespostaIA:
+    async def gerar(self, system: str, user: str, modelo: str, max_tokens: int | None = None) -> RespostaIA:
         modelo = self.tabela.resolver_modelo(modelo)
         cli = self._cliente()
         t0 = time.monotonic()
         try:
             resp = await cli.messages.create(
-                model=modelo, system=system, max_tokens=self.settings.llm_max_tokens_saida,
+                model=modelo, system=system, max_tokens=max_tokens or self.settings.llm_max_tokens_saida,
                 messages=[{"role": "user", "content": user}],
             )
         except Exception as e:  # noqa: BLE001 - gravar qualquer falha e repassar como ErroIA
@@ -227,9 +236,13 @@ class AnthropicApiBackend:
         )
 
 
+BACKENDS: dict[str, type] = {
+    ClaudeCliBackend.nome: ClaudeCliBackend,
+    AnthropicApiBackend.nome: AnthropicApiBackend,
+}
+
+
 def criar_backend(nome: str, settings: Settings, store: UsageStore, tabela: TabelaPrecos) -> BackendIA:
-    if nome == "claude_cli":
-        return ClaudeCliBackend(settings, store, tabela)
-    if nome == "anthropic_api":
-        return AnthropicApiBackend(settings, store, tabela)
-    raise ValueError(f"backend de IA desconhecido: {nome}")
+    if nome not in BACKENDS:
+        raise ValueError(f"backend de IA desconhecido: {nome}")
+    return BACKENDS[nome](settings, store, tabela)

@@ -26,7 +26,10 @@ class Settings(BaseSettings):
 
     # IA
     llm_backend: Literal["claude_cli", "anthropic_api"] = "claude_cli"
-    llm_modelo: str = "claude-haiku-5-5"
+    # Modelo: o padrão de cada tarefa está em config/modelos.yaml. Estas variáveis sobrescrevem
+    # (precedência: --modelo > LLM_MODELO_<TAREFA> > LLM_MODELO > YAML; D-043, D-048).
+    llm_modelo: str | None = None
+    llm_modelo_relatorio_pagina: str | None = None
     llm_max_tokens_entrada: int = 95_000
     llm_max_tokens_saida: int = 4_000
     llm_caracteres_por_token: float = 1.5  # D-038 (a SISTEMA.md sugeria 2.0)
@@ -47,12 +50,13 @@ class Settings(BaseSettings):
     dir_saidas: Path = Path("saidas")
     dir_dados: Path = Path("data")
     arquivo_precos: Path = Path("config/pricing.yaml")
+    arquivo_modelos: Path = Path("config/modelos.yaml")
     dir_prompts: Path = Path("prompts")
-    versao_prompt: str = "subagente_juridico_v1"
+    versao_prompt: str = "subagente_juridico_v1"  # reserva; a versão usada vem do modelos.yaml (D-048)
 
     environment: str = "dev"
 
-    @field_validator("dir_saidas", "dir_dados", "arquivo_precos", "dir_prompts")
+    @field_validator("dir_saidas", "dir_dados", "arquivo_precos", "arquivo_modelos", "dir_prompts")
     @classmethod
     def _absoluto(cls, v: Path) -> Path:
         return v if v.is_absolute() else RAIZ / v

@@ -1,0 +1,219 @@
+{
+  "status": "success",
+  "message": "Sucesso",
+  "count": 4,
+  "items": [
+    {
+      "id": 910004,
+      "data_disponibilizacao": "2026-12-09",
+      "siglaTribunal": "TJBA",
+      "tipoComunicacao": "Intimação",
+      "nomeOrgao": "1ª VARA DO SISTEMA DOS JUIZADOS EXEMPLO",
+      "idOrgao": 10004,
+      "texto": "<b>SENTENÇA</b><br>Vistos etc. Trata-se de ação de indenização por danos morais ajuizada por MARIA EXEMPLO DE SOUZA em face de LOJA FICTICIA COMERCIO LTDA, alegando cobrança indevida após o cancelamento da compra. A ré, citada, apresentou contestação. É o relatório. Decido. Aplica-se o Código de Defesa do Consumidor (arts. 6º, VIII, e 14). Comprovada a cobrança após o cancelamento, configura-se falha na prestação do serviço. Ante o exposto, <u>JULGO PARCIALMENTE PROCEDENTES</u> os pedidos para condenar a ré ao pagamento de R$ 3.000,00 (três mil reais) a título de danos morais, com correção monetária desde esta data e juros de mora desde a citação, e à restituição em dobro do valor cobrado (art. 42, parágrafo único, do CDC). Sem custas e honorários nesta instância (art. 55 da Lei 9.099/95). Intimem-se. Salvador, 08 de dezembro de 2026. Juiz de Direito EXEMPLO.",
+      "numero_processo": "12345673320268050001",
+      "meio": "D",
+      "link": "https://pje.tjba.jus.br/consulta/exemplo?codigoHash=EXEMPLO910004",
+      "tipoDocumento": "Sentença",
+      "nomeClasse": "PROCEDIMENTO DO JUIZADO ESPECIAL CÍVEL",
+      "codigoClasse": "436",
+      "numeroComunicacao": 1,
+      "ativo": true,
+      "hash": "ExemploHash910004",
+      "status": "P",
+      "motivo_cancelamento": null,
+      "data_cancelamento": null,
+      "datadisponibilizacao": "09/12/2026",
+      "meiocompleto": "Diário de Justiça Eletrônico Nacional",
+      "numeroprocessocommascara": "1234567-33.2026.8.05.0001",
+      "destinatarios": [
+        {
+          "comunicacao_id": 910004,
+          "nome": "MARIA EXEMPLO DE SOUZA",
+          "polo": "A"
+        },
+        {
+          "comunicacao_id": 910004,
+          "nome": "LOJA FICTICIA COMERCIO LTDA",
+          "polo": "P"
+        }
+      ],
+      "destinatarioadvogados": [
+        {
+          "id": 700004,
+          "comunicacao_id": 910004,
+          "advogado_id": 900001,
+          "created_at": "2026-12-09T01:00:01",
+          "updated_at": "2026-12-09T01:00:01",
+          "advogado": {
+            "id": 900001,
+            "nome": "ADVOGADA FICTICIA DA SILVA",
+            "numero_oab": "99999",
+            "uf_oab": "BA"
+          }
+        },
+        {
+          "id": 700005,
+          "comunicacao_id": 910004,
+          "advogado_id": 900002,
+          "created_at": "2026-12-09T01:00:01",
+          "updated_at": "2026-12-09T01:00:01",
+          "advogado": {
+            "id": 900002,
+            "nome": "ADVOGADO EXEMPLO SANTOS",
+            "numero_oab": "88888",
+            "uf_oab": "BA"
+          }
+        }
+      ]
+    },
+    {
+      "id": 920001,
+      "data_disponibilizacao": "2026-12-08",
+      "siglaTribunal": "TJBA",
+      "tipoComunicacao": "Intimação",
+      "nomeOrgao": "3ª VARA CÍVEL DE EXEMPLO",
+      "idOrgao": 10001,
+      "texto": "DESPACHO: Manifeste-se a parte autora sobre a contestação e documentos, no prazo de 15 (quinze) dias úteis.",
+      "numero_processo": "76543217620258050080",
+      "meio": "D",
+      "link": "https://pje.tjba.jus.br/consulta/exemplo?codigoHash=EXEMPLO920001",
+      "tipoDocumento": "Despacho",
+      "nomeClasse": "PROCEDIMENTO COMUM CÍVEL",
+      "codigoClasse": "7",
+      "numeroComunicacao": 1,
+      "ativo": true,
+      "hash": "ExemploHash920001",
+      "status": "P",
+      "motivo_cancelamento": null,
+      "data_cancelamento": null,
+      "datadisponibilizacao": "08/12/2026",
+      "meiocompleto": "Diário de Justiça Eletrônico Nacional",
+      "numeroprocessocommascara": "7654321-76.2025.8.05.0080",
+      "destinatarios": [
+        {
+          "comunicacao_id": 920001,
+          "nome": "JOAO FICTICIO PEREIRA",
+          "polo": "A"
+        },
+        {
+          "comunicacao_id": 920001,
+          "nome": "BANCO EXEMPLO S A",
+          "polo": "P"
+        }
+      ],
+      "destinatarioadvogados": [
+        {
+          "id": 700001,
+          "comunicacao_id": 920001,
+          "advogado_id": 900001,
+          "created_at": "2026-12-08T01:00:01",
+          "updated_at": "2026-12-08T01:00:01",
+          "advogado": {
+            "id": 900001,
+            "nome": "ADVOGADA FICTICIA DA SILVA",
+            "numero_oab": "99999",
+            "uf_oab": "BA"
+          }
+        }
+      ]
+    },
+    {
+      "id": 920002,
+      "data_disponibilizacao": "2026-12-09",
+      "siglaTribunal": "TRT5",
+      "tipoComunicacao": "Intimação",
+      "nomeOrgao": "2ª VARA DO TRABALHO DE EXEMPLO",
+      "idOrgao": 10002,
+      "texto": "<b>NOTIFICAÇÃO</b> Fica a reclamada notificada da audiência UNA designada para 03/02/2027 às 14:00, presencial, sob pena de revelia e confissão.",
+      "numero_processo": "11111116520265050011",
+      "meio": "D",
+      "link": "https://pje.trt5.jus.br/consulta/exemplo?codigoHash=EXEMPLO920002",
+      "tipoDocumento": "Notificação",
+      "nomeClasse": "AÇÃO TRABALHISTA - RITO ORDINÁRIO",
+      "codigoClasse": "985",
+      "numeroComunicacao": 1,
+      "ativo": true,
+      "hash": "ExemploHash920002",
+      "status": "P",
+      "motivo_cancelamento": null,
+      "data_cancelamento": null,
+      "datadisponibilizacao": "09/12/2026",
+      "meiocompleto": "Diário de Justiça Eletrônico Nacional",
+      "numeroprocessocommascara": "1111111-65.2026.5.05.0011",
+      "destinatarios": [
+        {
+          "comunicacao_id": 920002,
+          "nome": "EMPRESA EXEMPLO SERVICOS LTDA",
+          "polo": "P"
+        },
+        {
+          "comunicacao_id": 920002,
+          "nome": "CARLOS FICTICIO LIMA",
+          "polo": "A"
+        }
+      ],
+      "destinatarioadvogados": [
+        {
+          "id": 700002,
+          "comunicacao_id": 920002,
+          "advogado_id": 900001,
+          "created_at": "2026-12-09T01:00:01",
+          "updated_at": "2026-12-09T01:00:01",
+          "advogado": {
+            "id": 900001,
+            "nome": "ADVOGADA FICTICIA DA SILVA",
+            "numero_oab": "99999",
+            "uf_oab": "BA"
+          }
+        }
+      ]
+    },
+    {
+      "id": 920003,
+      "data_disponibilizacao": "2026-12-09",
+      "siglaTribunal": "TJBA",
+      "tipoComunicacao": "Edital",
+      "nomeOrgao": "VARA DE EXEMPLO",
+      "idOrgao": 10003,
+      "texto": "EDITAL DE CITAÇÃO com prazo de 20 (vinte) dias. Fica citado RÉU EM LUGAR INCERTO EXEMPLO para, querendo, contestar no prazo de 15 dias.",
+      "numero_processo": "76543217620258050080",
+      "meio": "E",
+      "link": "https://pje.tjba.jus.br/consulta/exemplo?codigoHash=EXEMPLO920003",
+      "tipoDocumento": "Edital",
+      "nomeClasse": "PROCEDIMENTO COMUM CÍVEL",
+      "codigoClasse": "7",
+      "numeroComunicacao": 1,
+      "ativo": true,
+      "hash": "ExemploHash920003",
+      "status": "P",
+      "motivo_cancelamento": null,
+      "data_cancelamento": null,
+      "datadisponibilizacao": "09/12/2026",
+      "meiocompleto": "Diário de Justiça Eletrônico Nacional",
+      "numeroprocessocommascara": "7654321-76.2025.8.05.0080",
+      "destinatarios": [
+        {
+          "comunicacao_id": 920003,
+          "nome": "RÉU EM LUGAR INCERTO EXEMPLO",
+          "polo": "P"
+        }
+      ],
+      "destinatarioadvogados": [
+        {
+          "id": 700003,
+          "comunicacao_id": 920003,
+          "advogado_id": 900001,
+          "created_at": "2026-12-09T01:00:01",
+          "updated_at": "2026-12-09T01:00:01",
+          "advogado": {
+            "id": 900001,
+            "nome": "ADVOGADA FICTICIA DA SILVA",
+            "numero_oab": "99999",
+            "uf_oab": "BA"
+          }
+        }
+      ]
+    }
+  ]
+}

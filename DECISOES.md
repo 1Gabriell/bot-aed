@@ -468,6 +468,106 @@ Formato:
 - Atenção: o e-mail do autor dos commits (`git config user.email`) aparece publicamente no
   GitHub; ele não foi alterado.
 
+### D-042 — Integração com o DJEN planejada em `SISTEMA_DJEN.md` (Fases 6 a 9)
+- Data: 2026-12-10 | Fase: planejamento | Autor: usuário + Hermes
+- Status: aceita
+- Contexto: o usuário quer consultar a API pública do DJEN e interpretar as comunicações com IA.
+- Decisão: especificação separada em `SISTEMA_DJEN.md`: Fase 6 (motor de IA genérico e modelos
+  trocáveis), 7 (fonte DJEN sem IA), 8 (tarefa `djen_processo`, fluxo e saída), 9 (testes reais).
+  O Jina não é usado nesse fluxo (o DJEN já devolve JSON).
+- Evidência: `docs/djen_openapi.yml` (especificação oficial, baixada em 2026-12-10) e chamadas
+  reais nessa data (amostras em `data/amostras/djen/2026-12-10/`, fora do git).
+
+### D-043 — Modelo de IA escolhido por tarefa em `config/modelos.yaml`
+- Data: 2026-12-10 | Fase: planejamento | Autor: usuário + Hermes
+- Status: aceita
+- Contexto: o usuário quer poder trocar de modelo (e de provedor) no futuro.
+- Decisão: apelidos, provedor e modelo padrão por tarefa em `config/modelos.yaml`; precedência
+  `--modelo` > `LLM_MODELO_<TAREFA>` > `LLM_MODELO` > YAML. Resposta sempre como JSON em texto
+  validado por Pydantic, sem recursos exclusivos de um provedor. Outros provedores: só o ponto de
+  extensão em `backends.py`, sem implementação agora.
+- Alternativas consideradas: usar tool use / structured outputs da Anthropic (descartado: prende o
+  sistema a um provedor).
+
+### D-044 — Motor de tarefas de IA genérico; fachadas para compatibilidade
+- Data: 2026-12-10 | Fase: planejamento | Autor: Hermes
+- Status: aceita
+- Decisão: `ia/motor.py::executar_tarefa` + `ia/tarefas/*` (cada tarefa define prompt, schema e
+  verificação). `pipeline.py` e `ia/subagente.py` viram fachadas. Os 122 testes atuais passam sem
+  edição. `app/extracao/` não é movido para `app/fontes/` (evita churn); pode ser feito depois.
+
+### D-045 — Dados reais do DJEN/DataJud fora do git; fixtures sintéticas
+- Data: 2026-12-10 | Fase: planejamento | Autor: usuário
+- Status: aceita
+- Contexto: as respostas trazem nomes de partes, advogados e OABs; o repositório é público.
+- Decisão: amostras reais só em `data/amostras/` (ignorado); fixtures de teste sintéticas em
+  `tests/fixtures/djen/*.example.json` (nomes fictícios, números CNJ com DV válido); `.gitignore`
+  com rede de segurança (`**/amostras_reais/`, `**/*.real.json`, `experimentos/**/djen_*.json`,
+  `experimentos/**/datajud_*.json`). `external_calls.target` guarda só um hash da consulta.
+  As amostras de 2026-12-10 saíram de `experimentos/` para `data/amostras/djen/2026-12-10/`.
+
+### D-046 — Uma chamada de IA por processo; prazos sem data-limite
+- Data: 2026-12-10 | Fase: planejamento | Autor: Hermes
+- Status: aceita
+- Decisão: consultas por OAB/parte são agrupadas por processo e cada processo é uma tarefa de IA
+  (máx. 20 por consulta). A IA copia prazos mencionados no texto, mas **nunca** calcula a
+  data-limite (depende de dias úteis e feriados do tribunal); o relatório avisa isso.
+  Datas de eventos, prazos, ids e trechos são conferidos contra a comunicação de origem.
+
+### D-047 — DataJud adiado
+- Data: 2026-12-10 | Fase: planejamento | Autor: Hermes
+- Status: aceita (rever quando o CNJ publicar chave nova)
+- Contexto: em 2026-12-10 a chave pública da wiki do CNJ devolve 401 "api key has been
+  invalidated"; o termo de uso restringe a fins não comerciais (itens 3.3 e 3.8); a API não traz
+  nomes de partes.
+- Decisão: não construir agora; desenho reservado em `SISTEMA_DJEN.md`, seção 12.
+
+### D-048 — Fase 6: como manter os 122 testes antigos sem edição
+- Data: 2026-12-10 | Fase: 6 | Autor: Claude Code
+- Status: aceita
+- Contexto: os testes antigos usam um backend falso com `gerar(system, user, modelo)` (sem
+  `max_tokens`), um backend quebrado com `gerar(self, *a)`, trocam `app.pipeline.criar_backend`
+  com `monkeypatch` e conferem `TabelaPrecos.resolver_modelo("haiku")`.
+- Decisão:
+  1. O motor passa `max_tokens` ao backend **só se** o `gerar` dele aceitar esse parâmetro
+     (inspeção da assinatura). Backends reais aceitam; fakes antigos continuam funcionando.
+  2. `app/pipeline.py` mantém uma função `analisar_url` fina que chama `fluxos/pagina_web.py`
+     passando o `criar_backend` lido do próprio módulo `pipeline` na hora da chamada (assim o
+     `monkeypatch` dos testes continua valendo). Os demais nomes são reexportados.
+  3. Os apelidos saem do `pricing.yaml` e passam a viver só no `modelos.yaml`; o
+     `carregar_tabela` lê os apelidos do `modelos.yaml` da mesma pasta (se o `pricing.yaml` não
+     tiver `aliases`). Assim `resolver_modelo("haiku")` continua funcionando nos backends.
+  4. `LLM_MODELO` passa a ter padrão vazio (antes `claude-haiku-5-5`), para o YAML valer quando
+     ninguém definir a variável. Modelo por tarefa por variável de ambiente: campos
+     `LLM_MODELO_RELATORIO_PAGINA` (agora) e `LLM_MODELO_DJEN_PROCESSO` (Fase 8) nas Settings,
+     com `os.environ` como reserva para tarefas futuras.
+  5. `versao_prompt` e `max_tokens_saida` vêm do `modelos.yaml` (por tarefa).
+     `VERSAO_PROMPT` e `LLM_MAX_TOKENS_SAIDA` das Settings ficam só como reserva (o backend da API
+     usa `LLM_MAX_TOKENS_SAIDA` quando chamado sem `max_tokens`). Nenhum dos dois está no `.env`.
+  6. `TarefaIA.verificar(resposta, entrada, preparacao)` recebe também a preparação (desvio da
+     seção 4.3, que tinha só 2 parâmetros): a conferência de trechos do relatório de página é
+     feita contra o texto **enviado** à IA (já cortado), como antes.
+  7. `claude_cli` ignora `max_tokens` (o `claude -p` não tem essa opção); o limite fica só no prompt.
+  8. A tarefa `djen_processo` entra no `modelos.yaml` na Fase 8, junto com o prompt dela.
+- Alternativas consideradas: editar `tests/fakes.py` para aceitar `max_tokens` (descartado: a
+  Fase 6 exige os testes antigos sem edição).
+- Evidência: 122 testes antigos sem edição + 22 novos (`tests/test_fase6_motor.py`).
+  `python -m app analisar https://example.com` (Jina do cache, 0 tokens; 1 chamada Haiku pela
+  assinatura) gerou os mesmos arquivos, chaves de `metadados.json`/`relatorio.json`, modelo,
+  versão do prompt e conteúdo extraído que a execução `saidas/2026-12-10/013423_example_com`.
+  `.env.example`: `LLM_MODELO` ficou comentado (definido, ele passaria por cima do YAML).
+
+
+### D-049 — Número de processo real retirado do `SISTEMA_DJEN.md`
+- Data: 2026-12-10 | Fase: 6 | Autor: Claude Code
+- Status: aceita
+- Contexto: a seção 5.1 citava o número real de um processo da amostra de 2026-12-10, contra a
+  regra da seção 10 (repositório público). Achado pelo cruzamento do `git diff --cached` com
+  `data/amostras/djen/` antes do commit da Fase 6.
+- Decisão: o texto passou a dizer que os números reais são lidos de `data/amostras/djen/` no
+  teste e nunca escritos em arquivo versionado. O cruzamento (hash, id, número e nomes das
+  amostras contra o diff) será repetido antes de cada commit das Fases 7 a 9.
+
 ---
 
 ## Pendências de confirmação
@@ -484,6 +584,8 @@ Formato:
 | P-8 | Tirar as URLs dos links antes de enviar a página à IA (economiza muito em páginas como a Wikipedia; muda a entrada) | Decidir se vale implementar (está em "Próximas etapas" da SISTEMA.md) | — |
 | P-9 | Mandar `X-No-Cache: true` na nova tentativa com shadow DOM (D-039) | Aprovar (gasta tokens só nas páginas que já falharam) | — |
 | P-10 | Status extra `erro_ia` e pastas com horário de Brasília (D-031, D-032) | Só conferir | — |
+| P-11 | OAB para o teste real da Fase 9 (SISTEMA_DJEN.md) | O Claude Code pergunta ao usuário antes de consultar | — |
+| P-12 | Uso do DataJud: interno/acadêmico ou produto comercial? (termo de uso, D-047) | Decisão do usuário | — |
 
 ---
 

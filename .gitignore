@@ -10,3 +10,10 @@ saidas/
 # Os testes usam tests/fixtures/usages_experimento_subagente.json.
 experimentos/2026-12-09-jina-subagente/runs/claude_code_subagente_transcripts/ac57bd5b-c95a-48bd-b445-20207a7d5e40.jsonl
 experimentos/2026-12-09-subagente-claude-code/transcripts/main.jsonl
+
+# Respostas reais do DJEN/DataJud têm nomes de partes e advogados (repositório público).
+# Amostras reais ficam em data/amostras/ (já ignorado). Rede de segurança para outros lugares:
+**/amostras_reais/
+**/*.real.json
+experimentos/**/djen_*.json
+experimentos/**/datajud_*.json
