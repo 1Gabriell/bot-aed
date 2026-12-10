@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 7251,
+  "stop_reason": "end_turn",
+  "session_id": "bb626435-78a9-4c38-84be-cc7d0faaadef",
+  "total_cost_usd": 0.044759999999999994,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 8594,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1038,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 8594,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1038,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 8594,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 8594
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 1038,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 8594,
+      "webSearchRequests": 0,
+      "costUSD": 0.044759999999999994,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 8594,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "RESUMO: A página reproduz o texto da Lei nº 14.181, de 1º de julho de 2021, que altera o Código de Defesa do Consumidor (Lei 8.078/1990) para criar regras de prevenção e tratamento do superendividamento da pessoa natural, crédito responsável e educação financeira. Também institui o processo de repactuação de dívidas, em fase conciliatória e judicial.\n\nPONTOS PRINCIPAIS:\n- **Art. 54-A:** define superendividamento (impossibilidade manifesta de pagar todas as dívidas de consumo sem comprometer o mínimo existencial); exclui dívidas contraídas com fraude, má-fé ou para bens de luxo de alto valor.\n- **Art. 54-B a 54-D:** deveres de informação na oferta de crédito (custo efetivo total, juros, validade da oferta de no mínimo 2 dias), vedação de assédio e de propaganda de crédito \"sem consulta ao SPC/Serasa\". Descumprimento pode levar à redução de juros e dilação de prazo, além de indenização.\n- **Art. 54-F e 54-G:** contratos de crédito conexos ao de consumo; cobrança contestada no cartão deve ser suspensa (notificação com 10 dias de antecedência do vencimento); direito à cópia do contrato.\n- **Art. 104-A:** audiência de conciliação com todos os credores; plano de pagamento de até 5 anos; credor ausente fica sujeito ao plano. Excluídos crédito com garantia real, financiamento imobiliário e crédito rural.\n- **Art. 104-B:** sem acordo, o juiz instaura processo por superendividamento com plano judicial compulsório (quitação em até 5 anos, primeira parcela em até 180 dias).\n- **Art. 104-C:** Procons e órgãos do Sistema Nacional de Defesa do Consumidor podem conduzir a conciliação administrativa.\n- **Art. 3º e 5º:** efeitos de contratos em curso passam a seguir a lei nova; vigência imediata na publicação. Há dispositivos vetados (art. 54-C, I; 54-E; 51, XIX; art. 4º).\n\nRELEVÂNCIA PARA O CIDADÃO: Quem não consegue pagar suas dívidas de consumo sem comprometer o básico para viver pode pedir, na Justiça ou no Procon, a renegociação com todos os credores de uma vez, com prazo de até 5 anos e a exclusão dos cadastros de inadimplentes. A lei também protege contra propaganda enganosa e assédio na oferta de crédito.\n\nCONFIABILIDADE: Fonte oficial (Planalto, texto legal). O texto é de 2021 e mostra apenas os trechos inseridos no CDC, sem o preâmbulo completo. Como a lei foi regulamentada depois (o mínimo existencial depende de decreto), convém verificar a regulamentação e alterações posteriores vigentes.",
+  "ttft_ms": 7524,
+  "type": "result",
+  "duration_ms": 7551,
+  "uuid": "01e556cc-8e12-40cb-bb57-86f464b03bc3",
+  "ttft_stream_ms": 706,
+  "time_to_request_ms": 335,
+  "first_content_frame_ms": 707,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

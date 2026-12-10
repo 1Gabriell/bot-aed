@@ -1,0 +1,68 @@
+{
+  "code": 200,
+  "status": 20000,
+  "data": {
+    "title": "Ajax | Web Scraper Test Sites",
+    "description": "Test Web Scraper's features and performance on mock e-commerce sites. Extract product data, prices, and categories in a controlled environment.",
+    "url": "https://webscraper.io/test-sites/e-commerce/ajax",
+    "finalUrl": "https://webscraper.io/test-sites/e-commerce/ajax",
+    "content": "![Image 1: item](https://webscraper.io/images/test-sites/e-commerce/items/cart2.png)\n\n#### $485.9\n\n#### [Acer Aspire ES...](https://webscraper.io/test-sites/e-commerce/ajax/product/88 \"Acer Aspire ES1-572 Black\")\n\nAcer Aspire ES1-572 Black, 15.6\" HD, Core i5-7200U, 4GB, 128GB SSD, Linux\n\n6 reviews\n\n![Image 2: item](https://webscraper.io/images/test-sites/e-commerce/items/cart2.png)\n\n#### $321.94\n\n#### [Lenovo V110-15...](https://webscraper.io/test-sites/e-commerce/ajax/product/63 \"Lenovo V110-15IAP\")\n\nLenovo V110-15IAP, 15.6\" HD, Celeron N3350 1.1GHz, 4GB, 128GB SSD, Windows 10 Home\n\n5 reviews\n\n![Image 3: item](https://webscraper.io/images/test-sites/e-commerce/items/cart2.png)\n\n#### $1399\n\n#### [Lenovo Legion...](https://webscraper.io/test-sites/e-commerce/ajax/product/56 \"Lenovo Legion Y720\")\n\nLenovo Legion Y720, 15.6\" FHD IPS, Core i7-7700HQ, 8GB, 128GB SSD + 2TB HDD, GeForce GTX 1060 6GB, DOS, RGB backlit keyboard\n\n8 reviews",
+    "metadata": {
+      "lang": "en",
+      "keywords": "web scraping,Web Scraper,Chrome extension,Crawling,Cross platform scraper",
+      "description": "Test Web Scraper's features and performance on mock e-commerce sites. Extract product data, prices, and categories in a controlled environment.",
+      "viewport": "width=device-width, initial-scale=1.0",
+      "og:title": "Ajax | Web Scraper Test Sites",
+      "og:description": "Test Web Scraper's features and performance on mock e-commerce sites. Extract product data, prices, and categories in a controlled environment.",
+      "og:type": "website",
+      "og:url": "https://webscraper.io/test-sites/e-commerce/ajax",
+      "og:image": "https://webscraper.io/webscraper-logo-header.png"
+    },
+    "external": {
+      "icon": {
+        "https://webscraper.io/favicon.png": {
+          "sizes": "128x128",
+          "type": "image/png"
+        },
+        "https://webscraper.io/favicon.ico": {
+          "sizes": "16x16 32x32",
+          "type": "image/x-icon"
+        },
+        "https://webscraper.io/icon.svg": {
+          "type": "image/svg+xml"
+        }
+      },
+      "apple-touch-icon": {
+        "https://webscraper.io/logo-icon.png": {
+          "type": "image/png"
+        }
+      },
+      "preload": {
+        "https://webscraper.io/fonts/inter/inter-latin.woff2": {
+          "as": "font",
+          "type": "font/woff2",
+          "crossorigin": ""
+        }
+      },
+      "canonical": {
+        "https://webscraper.io/test-sites/e-commerce/ajax": {}
+      }
+    },
+    "httpStatus": 200,
+    "httpStatusText": "OK",
+    "usage": {
+      "outputTokens": 321,
+      "measuredTokens": 321,
+      "scaledTokens": 321,
+      "tokens": 321
+    }
+  },
+  "meta": {
+    "usage": {
+      "outputTokens": 321,
+      "measuredTokens": 321,
+      "scaledTokens": 321,
+      "tokens": 321
+    }
+  }
+}

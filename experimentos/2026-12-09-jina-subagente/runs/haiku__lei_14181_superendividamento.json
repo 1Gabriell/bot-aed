@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 4077,
+  "stop_reason": "end_turn",
+  "session_id": "d8e986fc-2229-433e-8a9a-b94d06132f93",
+  "total_cost_usd": 0.0021376999999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 8615,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 829,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 8615,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 829,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 8615,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 8615
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 829,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 8615,
+      "webSearchRequests": 0,
+      "costUSD": 0.0021376999999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 8615,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "RESUMO: O documento é o texto da Lei nº 14.181, de 1º de julho de 2021, que altera o Código de Defesa do Consumidor (Lei 8.078/1990) para tratar do superendividamento da pessoa natural. Insere o Capítulo VI-A (prevenção e tratamento) e o Capítulo V sobre conciliação e repactuação de dívidas. Traz também disposições de vigência e validade dos contratos anteriores.\n\nPONTOS PRINCIPAIS:\n- **Conceito (art. 54-A, §1º):** superendividamento é a impossibilidade manifesta de o consumidor de boa-fé pagar todas as dívidas de consumo sem comprometer o mínimo existencial.\n- **Exclusões (art. 54-A, §3º):** dívidas por fraude, má-fé, contratos dolosos ou produtos/serviços de luxo de alto valor.\n- **Transparência no crédito (art. 54-B):** informar custo efetivo total, juros, encargos de atraso e prazo de oferta de no mínimo 2 dias.\n- **Práticas vedadas (art. 54-C):** assediar consumidor vulnerável (idoso, analfabeto, doente) e condicionar atendimento à desistência de ações judiciais.\n- **Repactuação (art. 104-A):** audiência conciliatória com todos os credores e plano de pagamento de até 5 anos; se não houver acordo, plano judicial compulsório (art. 104-B).\n- **Vigência (art. 5º):** a lei entra em vigor na data da publicação; contratos anteriores seguem a lei antiga quanto à validade, mas os efeitos posteriores seguem a nova lei (art. 3º).\n\nRELEVÂNCIA PARA O CIDADÃO: Quem está com dívidas acumuladas pode pedir ao juiz a repactuação com os credores, com prazo de pagamento de até 5 anos, sem ser declarado insolvente. Também há direito à informação clara sobre juros e custo total antes de contratar crédito.\n\nCONFIABILIDADE: Fonte oficial (texto de lei republicado com links para o Planalto). O texto é de 2021 e inclui marcações de vetos e notas \"(NR)\" de alteração; convém confirmar a versão consolidada atual no site do Planalto, pois a regulamentação do mínimo existencial pode ter sido editada depois.",
+  "ttft_ms": 4336,
+  "type": "result",
+  "duration_ms": 4364,
+  "uuid": "3984bc69-657b-4efb-8729-ea608e4b422f",
+  "ttft_stream_ms": 744,
+  "time_to_request_ms": 284,
+  "first_content_frame_ms": 744,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

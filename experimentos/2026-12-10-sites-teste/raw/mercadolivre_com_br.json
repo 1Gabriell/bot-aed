@@ -1,0 +1,77 @@
+{
+  "code": 200,
+  "status": 20000,
+  "data": {
+    "title": "Mercado Libre",
+    "description": "",
+    "url": "https://www.mercadolivre.com.br/",
+    "finalUrl": "https://www.mercadolivre.com.br/gz/account-verification?go=https%3A%2F%2Fwww.mercadolivre.com.br%2F&tid=b5c2e306-9387-489d-a00e-50ca6bfef397",
+    "content": "Usamos cookies para melhorar sua experiência no Mercado Livre. Consulte mais informações na nossa [Central de privacidade.](https://www.mercadolivre.com.br/privacidade#tech-and-cookies)\n\nPronto! Suas preferências foram salvas.\n\nOcorreu um erro. Por favor, tente novamente.",
+    "warning": "This page contains shadow DOM that are currently hidden, consider enabling shadow DOM processing.",
+    "metadata": {
+      "lang": "pt-BR",
+      "viewport": "width=device-width, initial-scale=1.0, maximum-scale=5.0",
+      "traceparent": "00-00000000000000000d0d66528954e61e-0d0d66528954e61e-00",
+      "browser-support": "samesite=true",
+      "csrf-token": "2g3smpR4-tOPTktZAYbrl7w2dK0kh6-YbBsU"
+    },
+    "external": {
+      "preconnect": {
+        "https://http2.mlstatic.com/": {
+          "crossorigin": ""
+        }
+      },
+      "preload": {
+        "https://http2.mlstatic.com/frontend-assets/suspicious-traffic-frontend/framework.f4cae63c.js": {
+          "as": "script",
+          "crossorigin": "",
+          "nonce": "",
+          "type": "text/javascript"
+        },
+        "https://http2.mlstatic.com/frontend-assets/suspicious-traffic-frontend/commons.1c445c11.js": {
+          "as": "script",
+          "crossorigin": "",
+          "nonce": "",
+          "type": "text/javascript"
+        },
+        "https://http2.mlstatic.com/frontend-assets/suspicious-traffic-frontend/gz-account-verification-index.2f2e6a4f.js": {
+          "as": "script",
+          "crossorigin": "",
+          "nonce": "",
+          "type": "text/javascript"
+        },
+        "https://http2.mlstatic.com/ui/webfonts/v3.0.0/proxima-nova/proximanova-light.woff2": {
+          "as": "font",
+          "type": "font/woff2",
+          "crossorigin": "anonymous"
+        },
+        "https://http2.mlstatic.com/ui/webfonts/v3.0.0/proxima-nova/proximanova-regular.woff2": {
+          "as": "font",
+          "type": "font/woff2",
+          "crossorigin": "anonymous"
+        },
+        "https://http2.mlstatic.com/ui/webfonts/v3.0.0/proxima-nova/proximanova-semibold.woff2": {
+          "as": "font",
+          "type": "font/woff2",
+          "crossorigin": "anonymous"
+        }
+      }
+    },
+    "httpStatus": 200,
+    "httpStatusText": "OK",
+    "usage": {
+      "outputTokens": 72,
+      "measuredTokens": 72,
+      "scaledTokens": 72,
+      "tokens": 72
+    }
+  },
+  "meta": {
+    "usage": {
+      "outputTokens": 72,
+      "measuredTokens": 72,
+      "scaledTokens": 72,
+      "tokens": 72
+    }
+  }
+}

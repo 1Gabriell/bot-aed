@@ -1,0 +1,16 @@
+{
+  "principal": {
+    "chamadas": 3,
+    "input_total": 70379,
+    "out": 1502,
+    "custo": 0.082488,
+    "primeira_entrada": 20560
+  },
+  "subagente": {
+    "chamadas": 2,
+    "input_total": 41125,
+    "out": 1152,
+    "custo": 0.0779825,
+    "primeira_entrada": 15147
+  }
+}

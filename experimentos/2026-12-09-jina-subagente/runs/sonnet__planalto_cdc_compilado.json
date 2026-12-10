@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 6932,
+  "stop_reason": "end_turn",
+  "session_id": "0d6295d6-39b7-4a1d-8bc2-62ec104d9d2c",
+  "total_cost_usd": 0.17072199999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 40337,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 937,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 40337,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 937,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 40337,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 40337
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 937,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 40337,
+      "webSearchRequests": 0,
+      "costUSD": 0.17072199999999998,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 40337,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "RESUMO: A página reproduz o texto integral do Código de Defesa do Consumidor (Lei nº 8.078/1990), com as alterações posteriores, incluindo a Lei do Superendividamento (14.181/2021). Define consumidor e fornecedor, direitos básicos, responsabilidades, práticas comerciais, contratos, sanções administrativas, crimes e a defesa coletiva em juízo.\n\nPONTOS PRINCIPAIS:\n- Arts. 2º e 3º: conceitos de consumidor (destinatário final) e fornecedor; art. 6º: direitos básicos, como informação clara, proteção contra publicidade enganosa e inversão do ônus da prova (VIII).\n- Arts. 12 e 14: responsabilidade objetiva (sem culpa) por defeito; profissionais liberais respondem mediante culpa (art. 14, §4º).\n- Arts. 18 a 20 e 26: vício do produto ou serviço, com prazo de 30 dias para sanar. Reclamação em 30 dias (não duráveis) ou 90 dias (duráveis). Prescrição de 5 anos para danos por fato do produto (art. 27).\n- Art. 49: arrependimento em 7 dias nas compras fora do estabelecimento. Art. 42, parágrafo único: devolução em dobro do valor cobrado indevidamente. Art. 43: cadastros negativos limitados a 5 anos.\n- Arts. 51 e 52: cláusulas abusivas são nulas; multa de mora limitada a 2%; liquidação antecipada com redução de juros.\n- Arts. 54-A a 54-G e 104-A a 104-C: crédito responsável, superendividamento, mínimo existencial e repactuação em até 5 anos.\n- Arts. 56 a 60 e 61 a 80: sanções administrativas e crimes. O art. 57 traz multas alteradas pela MP nº 1.393/2026, com faixa específica para combustíveis (R$ 20 mil a R$ 500 milhões).\n\nRELEVÂNCIA PARA O CIDADÃO: Serve de base para reclamar de produtos defeituosos, cobranças abusivas, publicidade enganosa, compras online e dívidas excessivas. Os prazos (30/90 dias, 7 dias) são decisivos para exercer o direito.\n\nCONFIABILIDADE: Fonte oficial (Planalto), texto legal consolidado, com a ressalva de que não substitui o publicado no DOU. Parece atualizado, pois inclui alterações de 2026. Atenção: o art. 57 deriva de medida provisória, que pode perder eficácia se não for convertida em lei, então convém verificar sua situação atual.",
+  "ttft_ms": 7263,
+  "type": "result",
+  "duration_ms": 7290,
+  "uuid": "eac04faa-4b04-4288-9647-2316b05dc4c3",
+  "ttft_stream_ms": 931,
+  "time_to_request_ms": 367,
+  "first_content_frame_ms": 931,
+  "queued_turn_count": 0,
+  "result_index": 0
+}

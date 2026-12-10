@@ -1,0 +1,50 @@
+[
+  {
+    "pagina": "wikipedia_cdc",
+    "url": "https://pt.wikipedia.org/wiki/C%C3%B3digo_de_Defesa_do_Consumidor",
+    "titulo": "Código de Defesa do Consumidor",
+    "caracteres": 14668,
+    "jina_tokens": 4550,
+    "jina_header_x_usage_tokens": 4550,
+    "jina_usage": {
+      "outputTokens": 4550,
+      "measuredTokens": 4550,
+      "scaledTokens": 4550,
+      "tokens": 4550
+    },
+    "latencia_ms": 2417,
+    "com_chave": false
+  },
+  {
+    "pagina": "lei_14181_superendividamento",
+    "url": "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14181.htm",
+    "titulo": "L14181",
+    "caracteres": 19014,
+    "jina_tokens": 5365,
+    "jina_header_x_usage_tokens": 5365,
+    "jina_usage": {
+      "outputTokens": 5365,
+      "measuredTokens": 5365,
+      "scaledTokens": 5365,
+      "tokens": 5365
+    },
+    "latencia_ms": 4035,
+    "com_chave": false
+  },
+  {
+    "pagina": "planalto_cdc_compilado",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
+    "titulo": "L8078compilado",
+    "caracteres": 91793,
+    "jina_tokens": 27642,
+    "jina_header_x_usage_tokens": 27642,
+    "jina_usage": {
+      "outputTokens": 27642,
+      "measuredTokens": 27642,
+      "scaledTokens": 27642,
+      "tokens": 27642
+    },
+    "latencia_ms": 601,
+    "com_chave": false
+  }
+]

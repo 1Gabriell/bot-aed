@@ -1,0 +1,101 @@
+{
+  "duration_api_ms": 4140,
+  "stop_reason": "end_turn",
+  "session_id": "3503a0d9-c78a-4c0a-8ddd-2bc813016fd7",
+  "total_cost_usd": 0.0084873,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 40358,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 831,
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 40358,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 831,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 40358,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 40358
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "modelUsage": {
+    "claude-haiku-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 831,
+      "cacheReadInputTokens": 0,
+      "cacheCreationInputTokens": 40358,
+      "webSearchRequests": 0,
+      "costUSD": 0.0084873,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 40358,
+      "canonicalModel": "claude-haiku-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+    "spawned": 0,
+    "requested": {
+      "background": 0,
+      "foreground": 0,
+      "unset": 0
+    },
+    "started_in_background": 0,
+    "max_depth": 0,
+    "spawned_by_subagents": 0,
+    "completed": 0,
+    "failed": 0,
+    "killed": {
+      "parent": 0,
+      "user": 0,
+      "system": 0
+    },
+    "refused": {
+      "depth_limit": 0,
+      "concurrency_limit": 0,
+      "budget": 0
+    },
+    "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "RESUMO: O documento é o texto integral da Lei nº 8.078/1990, o Código de Defesa do Consumidor (CDC), que estabelece normas de proteção e defesa do consumidor de ordem pública e interesse social. Abrange direitos básicos, responsabilidade por fato e vício de produtos e serviços, práticas comerciais, proteção contratual, superendividamento, sanções administrativas, infrações penais e defesa coletiva em juízo.\n\nPONTOS PRINCIPAIS:\n- Art. 2º e 3º: definem consumidor (destinatário final) e fornecedor, incluindo serviços bancários e financeiros.\n- Art. 6º: direitos básicos, como informação adequada, inversão do ônus da prova (inciso VIII) e prevenção de danos.\n- Arts. 12 a 25: responsabilidade objetiva do fabricante e do fornecedor de serviços por defeitos e vícios; prazo de reparo de 30 dias (art. 18, §1º).\n- Art. 26: prazos decadenciais para reclamar de vícios: 30 dias (não duráveis) ou 90 dias (duráveis).\n- Arts. 39 e 42: práticas abusivas vedadas e proibição de constranger o devedor na cobrança; repetição do indébito em dobro (art. 42, parágrafo único).\n- Arts. 54-A a 54-G e 104-A a 104-C (incluídos pela Lei 14.181/2021): regras sobre superendividamento, crédito responsável e repactuação de dívidas.\n\nRELEVÂNCIA PARA O CIDADÃO: Traz os principais direitos de quem compra produtos ou contrata serviços, como garantia de qualidade, direito de desistir de compras feitas por telefone ou à domicílio em 7 dias (art. 49) e proteção contra cobranças abusivas. Também define como buscar reparação, seja individualmente ou por meio de ações coletivas.\n\nCONFIABILIDADE: Fonte oficial (texto legal publicado pelo Planalto, com marcações de alterações). O próprio texto indica que não substitui o publicado no DOU e cita retificação de 2007; por ser legislação, a versão deve ser conferida contra o DOU e as alterações posteriores, pois o texto contém datas e referências a medidas provisórias de 2026 que podem não refletir a versão vigente em 10/12/2026.",
+  "ttft_ms": 4383,
+  "type": "result",
+  "duration_ms": 4416,
+  "uuid": "be12cd78-e731-4975-a9e9-3b8d41681bce",
+  "ttft_stream_ms": 908,
+  "time_to_request_ms": 273,
+  "first_content_frame_ms": 908,
+  "queued_turn_count": 0,
+  "result_index": 0
+}
