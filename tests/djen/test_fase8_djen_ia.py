@@ -137,6 +137,8 @@ def _processo(nome="comunicacoes_processo"):
 # ---------- prompt e configuração ----------
 
 def test_prompt_igual_a_especificacao():
+    if not (RAIZ / "SISTEMA_DJEN.md").exists():
+        pytest.skip("SISTEMA_DJEN.md ausente (projeto que importou só o código)")
     spec = (RAIZ / "SISTEMA_DJEN.md").read_text(encoding="utf-8")
     bloco = spec[spec.index("### 6.2 Prompt"):]
     texto = bloco[bloco.index("```text\n") + 8: bloco.index("\n```", bloco.index("```text\n"))]
@@ -411,9 +413,8 @@ async def test_indice_antigo_e_arquivado(djen, store):
 
 
 async def test_pagina_web_grava_fluxo_no_indice(djen, store):
+    pipeline = pytest.importorskip("app.web.fluxo", reason="parte web ausente")
     from scripts.seed import semear
-
-    from app.web import fluxo as pipeline
 
     from ..fakes import relatorio_valido
 

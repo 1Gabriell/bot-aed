@@ -38,10 +38,14 @@ def settings(tmp_path: Path, monkeypatch) -> Settings:
     )
     monkeypatch.setattr(config, "get_settings", lambda: s)
     from app.nucleo.usage import store
-    from app.web import orcamento as budget
 
-    monkeypatch.setattr(budget, "_guarda", None)
     monkeypatch.setattr(store, "_stores", {})
+    try:  # a parte web pode não existir (projeto que usa só o núcleo e o DJEN, D-055)
+        from app.web import orcamento as budget
+    except ModuleNotFoundError:
+        pass
+    else:
+        monkeypatch.setattr(budget, "_guarda", None)
     return s
 
 

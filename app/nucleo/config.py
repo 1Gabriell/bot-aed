@@ -5,6 +5,7 @@ logs ou mensagens de erro.
 """
 from __future__ import annotations
 
+import importlib.util
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -91,7 +92,11 @@ class Settings(BaseSettings):
 
     @property
     def partes_ligadas(self) -> tuple[str, ...]:
-        return tuple(x for x in PARTES_CONHECIDAS if x in self.partes.split(","))
+        """Partes pedidas em `PARTES` que existem no projeto (um projeto que copiou só o núcleo e o
+        DJEN funciona com o padrão, sem a parte web)."""
+        raiz = __name__.split(".")[0]
+        return tuple(x for x in PARTES_CONHECIDAS
+                     if x in self.partes.split(",") and importlib.util.find_spec(f"{raiz}.{x}") is not None)
 
     @property
     def arquivo_usage_db(self) -> Path:

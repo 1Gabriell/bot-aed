@@ -43,7 +43,14 @@ def test_dependencias_num_so_sentido(parte, proibidas):
 def test_raiz_de_app_so_tem_pontos_de_entrada():
     soltos = sorted(p.name for p in APP.glob("*.py"))
     assert soltos == ["__init__.py", "__main__.py", "api.py"]
-    assert sorted(p.name for p in APP.iterdir() if p.is_dir() and p.name != "__pycache__") == ["djen", "nucleo", "web"]
+    pastas = {p.name for p in APP.iterdir() if p.is_dir() and p.name != "__pycache__"}
+    assert "nucleo" in pastas and pastas <= {"djen", "nucleo", "web"}
+
+
+def _exige(partes: str) -> None:
+    for p in partes.split(","):
+        if importlib.util.find_spec(f"app.{p}") is None:
+            pytest.skip(f"parte {p} ausente")
 
 
 @pytest.mark.parametrize("antigo", ["app.pipeline", "app.ia", "app.fontes", "app.fluxos", "app.saida", "app.usage",
@@ -70,6 +77,7 @@ def test_um_so_ponto_de_saida_por_api():
     ("web,djen", ["analisar", "djen", "custos"], []),
 ])
 def test_partes_desligadas_somem_da_cli(settings, monkeypatch, capsys, partes, tem, nao_tem):
+    _exige(partes)
     monkeypatch.setattr(settings, "partes", partes)
     from app.__main__ import main
 
@@ -88,6 +96,7 @@ def test_partes_desligadas_somem_da_cli(settings, monkeypatch, capsys, partes, t
     ("web", ["/analisar", "/orcamento"], ["/djen/processo"]),
 ])
 def test_partes_desligadas_somem_da_api(settings, monkeypatch, partes, rotas, ausentes):
+    _exige(partes)
     monkeypatch.setattr(settings, "partes", partes)
     from app.api import criar_app
 
@@ -102,3 +111,14 @@ def test_partes_invalidas_sao_recusadas():
 
     with pytest.raises(ValueError, match="PARTES desconhecidas: whatsapp"):
         Settings(_env_file=None, partes="web,whatsapp")
+
+
+def test_parte_pedida_mas_ausente_e_ignorada(monkeypatch):
+    # projeto que copiou só o núcleo e o DJEN: o padrão "web,djen" não quebra
+    import importlib.util as iu
+
+    from app.nucleo.config import Settings
+
+    real = iu.find_spec
+    monkeypatch.setattr(iu, "find_spec", lambda nome, *a: None if nome == "app.web" else real(nome, *a))
+    assert Settings(_env_file=None).partes_ligadas == ("djen",)

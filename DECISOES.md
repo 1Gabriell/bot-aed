@@ -798,6 +798,28 @@ Formato:
   - `app/dependencias.py` → `app/web/dependencias.py` e `app/djen/dependencias.py`
   - `app/cli.py` → `app/nucleo/cli.py` (custos) e `app/web/cli.py` (orçamento)
 
+
+### D-056 — Núcleo e DJEN funcionam sem a parte web (para importar em outro projeto)
+- Data: 2026-12-10 | Fase: pós-9 | Autor: usuário + Claude Code
+- Status: aceita
+- Contexto: o usuário vai importar o núcleo e o DJEN em outro projeto. Montei esse cenário numa
+  pasta temporária com `app/nucleo`, `app/djen`, `config/`, `prompts/djen_processo_v1.md` e os
+  testes do DJEN, sem `app/web`. Os 73 erros que apareceram vinham da estrutura dos testes, e não
+  do código.
+- Decisão:
+  1. `Settings.partes_ligadas` considera só as partes pedidas em `PARTES` que existem no projeto.
+     Com o padrão `web,djen` e sem a parte web, a CLI e a API ligam só o DJEN.
+  2. `tests/conftest.py` só zera a guarda do Jina se a parte web existir.
+  3. Os testes que dependem da parte web ou do `SISTEMA_DJEN.md` são pulados quando eles faltam.
+     O `test_arquitetura.py` aceita um projeto sem `web`.
+- Evidência na cópia isolada:
+  - 112 testes passando e 7 pulados;
+  - `python -m app --help` lista só `custos` e `djen`, e a API só expõe as rotas `/djen/*`;
+  - a resolução de modelos funcionou (haiku, sonnet, opus e id completo; modelo sem preço
+    recusado);
+  - uma análise real (DJEN simulado, Haiku pela assinatura) gravou o `usage.db` e as saídas nas
+    pastas `data/` e `saidas/` do próprio projeto novo.
+
 ---
 
 ## Pendências de confirmação
