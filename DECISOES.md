@@ -211,6 +211,66 @@ Formato:
   IPv4/IPv6. Se algum teste tentar usar a rede (Jina ou IA de verdade), ele quebra na hora.
   As `Settings` dos testes não leem o `.env` e usam uma chave falsa.
 
+### D-023 — Chave do cache por variante; entradas da semente não expiram
+- Data: 2026-12-10 | Fase: 2 | Autor: Claude Code
+- Status: aceita (complementa D-015)
+- Contexto: a SISTEMA.md (6.2) pede "opções diferentes = chave diferente", mas também que as
+  entradas da semente (coletadas sem `X-Max-Tokens`/`X-Retain-Images`) valham para as opções
+  atuais. Além disso, com TTL de 30 dias, a semente expiraria em 2027-01-09 e uma análise desses
+  sites voltaria a gastar tokens (proibido extrair de novo os 13 sites).
+- Decisão: a chave é `sha256(URL normalizada)` para a variante **padrão** e
+  `sha256(URL normalizada + "#variante=shadow_dom_browser")` para a nova tentativa. Mudar
+  `X-Max-Tokens` ou `X-Retain-Images` **não** invalida o cache (as opções usadas ficam gravadas
+  na entrada, para auditoria). Entradas da semente têm `origem="seed"` e `fixo=true`: não
+  expiram. Entradas novas expiram em `CACHE_JINA_TTL_DIAS`. A data de coleta das entradas da
+  semente é o horário de modificação do arquivo `raw/*.json` (2026-12-10, UTC).
+- Alternativas consideradas: incluir todas as opções na chave (a semente nunca seria usada).
+
+### D-024 — Validação de URL sem resolver DNS
+- Data: 2026-12-10 | Fase: 2 | Autor: Claude Code
+- Status: aceita
+- Decisão: `app/extracao/url.py` recusa esquema diferente de http/https, URL > 2048 caracteres,
+  espaços, usuário/senha na URL, `localhost` e sufixos internos (`.local`, `.localhost`,
+  `.internal`, `.lan`, `.home.arpa`), IP não global (privado, loopback, link-local, reservado,
+  0.0.0.0), hosts numéricos (`http://2130706433/`, `0x7f000001`) e nomes sem ponto. Não resolve
+  DNS: quem busca a página é o Jina, fora da nossa rede, então o risco de SSRF contra a máquina
+  local é baixo, e resolver DNS exigiria rede nos testes.
+- Normalização (base do cache): esquema e domínio em minúsculas, sem porta padrão, sem
+  fragmento (`#...`), caminho vazio vira `/`. Query string mantida.
+
+### D-025 — Regra de qualidade calibrada nos 13 sites: 200 caracteres de texto visível
+- Data: 2026-12-10 | Fase: 2 | Autor: Claude Code
+- Status: **pendente de confirmação** (desvio da SISTEMA.md 6.3, que sugere 400)
+- Contexto: com 400 caracteres "sem links e espaços", as duas páginas do webscraper.io (que a
+  SISTEMA.md classifica como ok, com produtos e preços) seriam `insuficiente`: têm 274 e 301
+  caracteres removendo os links inteiros, ou 345 e 380 mantendo o texto dos links. Elas
+  disparariam uma nova extração (gasto de tokens) e um relatório de falha indevido.
+- Decisão: "texto visível" = conteúdo sem imagens, com links trocados pelo texto âncora, sem
+  URLs soltas e sem espaços. Mínimo: **200** caracteres (`MIN_CARACTERES_UTEIS` em
+  `qualidade.py`). Continua `insuficiente` se `tokens < 150` ou se os parágrafos com termos de
+  cookies/erro/bloqueio (`TERMOS_AVISO`) somarem **50% ou mais** do texto visível.
+  Resultado nos 13 sites: 12 ok e só o Mercado Livre `insuficiente` (72 tokens, 178 caracteres,
+  dominado por cookies/erro), como a tabela da SISTEMA.md espera.
+- Evidência: `tests/test_fase2_extracao.py::test_qualidade_ok_nas_fixtures_boas` (parametrizado
+  com os 12 sites) e `test_qualidade_mercado_livre_insuficiente`.
+
+### D-026 — Política de novas tentativas do Jina
+- Data: 2026-12-10 | Fase: 2 | Autor: Claude Code
+- Status: aceita
+- Decisão:
+  - HTTP 429/5xx: 1 nova tentativa após `JINA_ESPERA_RETRY_S` (5 s), passando de novo pela
+    guarda. Cada tentativa vira uma linha em `external_calls` (`erro_cobrado` se veio
+    `x-usage-tokens` > 0, senão `erro`).
+  - Timeout/erro de rede e 4xx: **sem** nova tentativa (o Jina pode ter cobrado; não arriscar
+    gastar duas vezes). Grava `erro` com 0 tokens, porque não há como saber o consumo.
+  - Qualidade: a nova tentativa com shadow DOM + browser acontece se a primeira for
+    `insuficiente` **ou** se o Jina avisar sobre shadow DOM (mesmo com qualidade ok). Se a
+    segunda for melhor, ela é usada; se a primeira era ok e a segunda não ajudou (ou foi barrada
+    pela guarda), usa-se a primeira; se as duas forem insuficientes, relatório de falha.
+  - `OrcamentoJinaEsgotado` na extração vira falha de extração explicada (o processo não quebra).
+  - Página servida do cache funciona mesmo com o orçamento esgotado (não gasta tokens).
+- Sem `JINA_API_KEY` no `.env`, nenhuma chamada é feita (não usamos o modo sem chave do Jina).
+
 ---
 
 ## Pendências de confirmação
