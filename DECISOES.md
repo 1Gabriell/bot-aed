@@ -271,6 +271,57 @@ Formato:
   - Página servida do cache funciona mesmo com o orçamento esgotado (não gasta tokens).
 - Sem `JINA_API_KEY` no `.env`, nenhuma chamada é feita (não usamos o modo sem chave do Jina).
 
+### D-027 — Detalhes do backend `claude_cli`
+- Data: 2026-12-10 | Fase: 3 | Autor: Claude Code
+- Status: aceita
+- Decisão: o conteúdo (cabeçalho + `<pagina>...</pagina>`) vai pelo **stdin** e a última linha
+  da mensagem ("Extraia as informações...") vai como argumento de `-p`, como no experimento de
+  2026-12-09. `cwd` = `tempfile.TemporaryDirectory()` (fora do projeto). `ANTHROPIC_API_KEY` é
+  removida do ambiente do subprocesso, para garantir o uso da assinatura. O modelo é passado
+  pelo nome completo (`claude-haiku-5-5`). `--bare` não serve: exige API key (não aceita OAuth).
+  `cost_usd` = `total_cost_usd` informado; `cost_bot_estimated_usd` = custo via API sem cache;
+  `session_id` e a versão do Claude Code são gravados. `message_id` fica nulo (o CLI não informa).
+- Observação (medida no teste manual): pelo CLI, o Haiku 5.5 usa **raciocínio (thinking)**:
+  583 e 798 tokens de thinking nas duas páginas, que entram como saída (~50% da saída). O
+  backend `anthropic_api` não liga o thinking, então a saída deve ser menor em produção.
+- Evidência: `data/teste_subagente/*.json` (não versionado); `tests/test_fase3_subagente.py`.
+
+### D-028 — Validação tolerante do JSON da IA
+- Data: 2026-12-10 | Fase: 3 | Autor: Claude Code
+- Status: aceita
+- Contexto: pequenas variações (ex.: "Média" em vez de "media") gastariam uma nova chamada à IA
+  sem necessidade.
+- Decisão: em `app/ia/schema.py`, os valores de enum são normalizados (minúsculas, sem acento,
+  espaço/hífen/barra viram `_`). `categoria` e `tipo_fonte` desconhecidos viram `"outro"`;
+  `relevancia_juridica` desconhecida continua sendo erro. `null` em listas vira lista vazia.
+  Itens além do limite (10 informações, 6 pontos) são cortados, com uma nota em `limitacoes`.
+  Campos extras são ignorados. Cercas ```` ```json ```` e texto em volta do JSON são removidos.
+- Nova tentativa (no máximo 1): reenvia a mesma mensagem (com a página) mais a resposta anterior
+  (até 4.000 caracteres) e o erro de validação. Se falhar de novo: `erro_formato`, com as duas
+  respostas brutas salvas.
+
+### D-029 — Conferência dos trechos (antialucinação)
+- Data: 2026-12-10 | Fase: 3 | Autor: Claude Code
+- Status: aceita
+- Decisão: os dois lados passam pela mesma normalização: Unicode NFC, aspas/travessões
+  tipográficos uniformizados, imagens removidas, links `[texto](url)` trocados pelo texto,
+  marcas markdown (`* _ \` # > |`) removidas, espaços colapsados e sem diferença de
+  maiúsculas/minúsculas. Trechos com reticências (`...`, `…`, `[...]`) são conferidos por
+  partes, na ordem. A conferência é feita contra a parte **analisada** do conteúdo (não contra a
+  página inteira, no caso de corte).
+- Alternativas consideradas: comparação exata (falharia em trechos com markdown, como o
+  `**Warning!**` do books.toscrape) ou fuzzy matching (deixaria passar trechos inventados).
+
+### D-030 — Prompt v1 e mensagem do usuário
+- Data: 2026-12-10 | Fase: 3 | Autor: Claude Code
+- Status: aceita
+- Decisão: `prompts/subagente_juridico_v1.md` é cópia literal do bloco da SISTEMA.md 7.2 (um
+  teste garante isso). O modelo da mensagem do usuário está em `app/ia/subagente.py`
+  (`montar_mensagem`). A porcentagem de "Conteúdo parcial" é medida em caracteres.
+- Corte da entrada (D-010): `caracteres / 2.0` tokens; limite de 95.000 vira 190.000
+  caracteres, cortados no último `\n\n` antes do limite (ou `\n`, ou corte seco se não houver
+  quebra na segunda metade). Wikipedia "Brasil": 38,5% analisado.
+
 ---
 
 ## Pendências de confirmação
